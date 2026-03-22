@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -84,7 +85,7 @@ fun AuthScreen(
     ) {
         AuthHeroArtwork()
 
-        Spacer(modifier = Modifier.height(34.dp))
+        Spacer(modifier = Modifier.height(56.dp))
 
         OutlinedButton(
             onClick = { googleSignInLauncher.launch(googleSignInClient.signInIntent) },
@@ -148,14 +149,15 @@ private fun AuthHeroArtwork() {
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 40.dp, bottom = 44.dp),
+                .padding(start = 40.dp, bottom = 0.dp)
+                .offset(y = 44.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = "Welcome",
                 style = TextStyle(
-                    fontSize = 58.sp,
-                    lineHeight = 58.sp,
+                    fontSize = 50.sp,
+                    lineHeight = 50.sp,
                     fontWeight = FontWeight.ExtraBold,
                 ),
                 color = Color(0xFFE97A3B),
@@ -163,8 +165,8 @@ private fun AuthHeroArtwork() {
             Text(
                 text = "Back",
                 style = TextStyle(
-                    fontSize = 58.sp,
-                    lineHeight = 58.sp,
+                    fontSize = 50.sp,
+                    lineHeight = 50.sp,
                     fontWeight = FontWeight.ExtraBold,
                 ),
                 color = Color(0xFFE97A3B),
