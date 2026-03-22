@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,6 +22,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import licenta.mihai.aicontractriskanalyser.core.AppContainer
+import licenta.mihai.aicontractriskanalyser.domain.model.AuthState
+import licenta.mihai.aicontractriskanalyser.feature.auth.AuthScreen
+import licenta.mihai.aicontractriskanalyser.feature.auth.AuthViewModel
 import licenta.mihai.aicontractriskanalyser.feature.common.SingleViewModelFactory
 import licenta.mihai.aicontractriskanalyser.feature.contracts.ContractsScreen
 import licenta.mihai.aicontractriskanalyser.feature.contracts.ContractsViewModel
@@ -39,9 +45,38 @@ fun ContractRiskAnalyzerApp(
     appContainer: AppContainer,
     modifier: Modifier = Modifier,
 ) {
+    val authViewModel: AuthViewModel = viewModel(
+        key = "auth-root",
+        factory = SingleViewModelFactory {
+            AuthViewModel(
+                observeAuthStateUseCase = appContainer.observeAuthStateUseCase,
+                signInUseCase = appContainer.signInUseCase,
+                signUpUseCase = appContainer.signUpUseCase,
+                signOutUseCase = appContainer.signOutUseCase,
+            )
+        }
+    )
+    val authState by authViewModel.authState.collectAsState()
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
+
+    val isAuthenticated = authState is AuthState.SignedIn
+
+    LaunchedEffect(isAuthenticated) {
+        if (isAuthenticated) {
+            navController.navigate(AppRoute.Upload.route) {
+                popUpTo(AppRoute.Auth.route) { inclusive = true }
+                launchSingleTop = true
+            }
+        } else {
+            navController.navigate(AppRoute.Auth.route) {
+                popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
 
     val topLevelDestinations = listOf(
         TopLevelDestination(
@@ -60,9 +95,16 @@ fun ContractRiskAnalyzerApp(
 
     Scaffold(
         modifier = modifier,
+        topBar = {
+            if (isAuthenticated && destination?.route != AppRoute.Auth.route) {
+                OutlinedButton(onClick = { authViewModel.signOut() }) {
+                    Text("Sign out")
+                }
+            }
+        },
         bottomBar = {
             val isDetailsScreen = destination?.route?.startsWith("contract/") == true
-            if (!isDetailsScreen) {
+            if (isAuthenticated && !isDetailsScreen) {
                 NavigationBar {
                     topLevelDestinations.forEach { destinationItem ->
                         val selected = destination?.hierarchy?.any { it.route == destinationItem.route.route } == true
@@ -87,11 +129,18 @@ fun ContractRiskAnalyzerApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = AppRoute.Upload.route,
+            startDestination = AppRoute.Auth.route,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
+            composable(route = AppRoute.Auth.route) {
+                AuthScreen(
+                    viewModel = authViewModel,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
             composable(route = AppRoute.Upload.route) {
                 val uploadViewModel: UploadViewModel = viewModel(
                     factory = SingleViewModelFactory {

@@ -3,6 +3,10 @@ package licenta.mihai.aicontractriskanalyser.feature.navigation
 sealed interface AppRoute {
     val route: String
 
+    data object Auth : AppRoute {
+        override val route: String = "auth"
+    }
+
     data object Upload : AppRoute {
         override val route: String = "upload"
     }

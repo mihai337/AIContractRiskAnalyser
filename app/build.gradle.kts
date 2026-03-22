@@ -1,7 +1,25 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
+
+val backendBaseUrl = providers
+    .gradleProperty("BACKEND_BASE_URL")
+    .orElse("https://api.your-domain.com")
+    .get()
+val backendBaseUrlDev = providers
+    .gradleProperty("BACKEND_BASE_URL_DEV")
+    .orElse("https://dev-api.your-domain.com")
+    .get()
+val backendBaseUrlStaging = providers
+    .gradleProperty("BACKEND_BASE_URL_STAGING")
+    .orElse("https://staging-api.your-domain.com")
+    .get()
+val backendBaseUrlProd = providers
+    .gradleProperty("BACKEND_BASE_URL_PROD")
+    .orElse(backendBaseUrl)
+    .get()
 
 android {
     namespace = "licenta.mihai.aicontractriskanalyser"
@@ -11,14 +29,44 @@ android {
         }
     }
 
+    flavorDimensions += "environment"
+
     defaultConfig {
         applicationId = "licenta.mihai.aicontractriskanalyser"
         minSdk = 30
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrl\"")
+        buildConfigField("String", "BACKEND_ENV", "\"dev\"")
+        buildConfigField("boolean", "BACKEND_HTTP_LOGGING_ENABLED", "true")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrlDev\"")
+            buildConfigField("String", "BACKEND_ENV", "\"dev\"")
+            buildConfigField("boolean", "BACKEND_HTTP_LOGGING_ENABLED", "true")
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrlStaging\"")
+            buildConfigField("String", "BACKEND_ENV", "\"staging\"")
+            buildConfigField("boolean", "BACKEND_HTTP_LOGGING_ENABLED", "true")
+        }
+        create("prod") {
+            dimension = "environment"
+            buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrlProd\"")
+            buildConfigField("String", "BACKEND_ENV", "\"prod\"")
+            buildConfigField("boolean", "BACKEND_HTTP_LOGGING_ENABLED", "false")
+        }
     }
 
     buildTypes {
@@ -36,6 +84,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -46,6 +95,12 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
