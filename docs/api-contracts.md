@@ -12,7 +12,6 @@ This document mirrors the Android client contracts currently implemented under `
 
 - Header required for protected endpoints:
   - `Authorization: Bearer <firebase_id_token>`
-- Client sign-in method: Google account authentication only (via Firebase Auth + Google Sign-In).
 - Token lifecycle in client:
   - token attached by interceptor (`FirebaseAuthTokenInterceptor`)
   - on `401`, client refreshes token once and retries automatically

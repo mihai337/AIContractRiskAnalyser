@@ -21,3 +21,4 @@ val Neutral10 = Color(0xFF221F1C)
 val Success = Color(0xFF198C73)
 val Warning = Color(0xFFB66E0E)
 val ErrorRed = Color(0xFFC23C36)
+

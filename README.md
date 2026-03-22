@@ -44,6 +44,7 @@ The app uses interface-based services (`PdfTextExtractor`, `ClauseDetector`, `Ri
   - `BACKEND_BASE_URL_PROD`
 - Endpoint/path contracts are documented in `docs/api-contracts.md`.
 - To enable real Firebase authentication, configure Firebase app resources (e.g. `google-services.json` or manual `FirebaseOptions`) so `FirebaseApp` initializes.
+- This project is configured to read a single file at `app/google-services.json`; flavors share the same Android applicationId and vary only backend environment configuration.
 - Set `FIREBASE_WEB_CLIENT_ID` in `gradle.properties` to your OAuth 2.0 Web client ID from Firebase/Google Cloud console.
 
 ### Build flavors

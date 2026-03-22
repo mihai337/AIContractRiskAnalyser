@@ -3,7 +3,6 @@ package licenta.mihai.aicontractriskanalyser.core.error
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
-import com.google.android.gms.common.api.ApiException
 import licenta.mihai.aicontractriskanalyser.data.remote.BackendApiException
 
 fun Throwable.toUserMessage(): String {
@@ -18,7 +17,6 @@ fun Throwable.toUserMessage(): String {
         is FirebaseAuthInvalidCredentialsException -> "Invalid email or password."
         is FirebaseAuthInvalidUserException -> "No account found for this email."
         is FirebaseAuthUserCollisionException -> "An account with this email already exists."
-        is ApiException -> "Google sign-in failed. Please try again."
         else -> message ?: "Something went wrong. Please try again."
     }
 }

@@ -2,17 +2,18 @@ package licenta.mihai.aicontractriskanalyser.feature.auth
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,14 +24,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -38,11 +39,6 @@ import com.google.android.gms.common.api.ApiException
 import licenta.mihai.aicontractriskanalyser.R
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.AppSpacing
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.InlineError
-import licenta.mihai.aicontractriskanalyser.ui.theme.Neutral95
-import licenta.mihai.aicontractriskanalyser.ui.theme.Peach
-import licenta.mihai.aicontractriskanalyser.ui.theme.RoyalBlue
-import licenta.mihai.aicontractriskanalyser.ui.theme.SkyBlue
-import licenta.mihai.aicontractriskanalyser.ui.theme.Tangerine
 
 @Composable
 fun AuthScreen(
@@ -83,164 +79,95 @@ fun AuthScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = AppSpacing.screen)
-            .padding(top = 16.dp, bottom = AppSpacing.screen),
+            .padding(top = 8.dp, bottom = AppSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.section),
     ) {
         AuthHeroArtwork()
 
-        Column(
+        Spacer(modifier = Modifier.height(34.dp))
+
+        OutlinedButton(
+            onClick = { googleSignInLauncher.launch(googleSignInClient.signInIntent) },
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(16.dp),
-                )
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = AppSpacing.screen)
+                .height(52.dp),
+            enabled = !uiState.isLoading,
+            shape = RoundedCornerShape(4.dp),
+            border = BorderStroke(1.dp, Color(0xFF9AB6DC)),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
         ) {
-            Text(
-                text = "Sign in with Google",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = "Use your Google account to access your contract dashboard.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(
-                onClick = { googleSignInLauncher.launch(googleSignInClient.signInIntent) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isLoading,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-            ) {
-                Text("Continue with Google")
-            }
-            if (uiState.isLoading) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    CircularProgressIndicator(modifier = Modifier.padding(top = 6.dp))
-                }
-            }
-            if (!uiState.errorMessage.isNullOrBlank()) {
-                InlineError(uiState.errorMessage.orEmpty())
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(id = R.drawable.google),
+                    contentDescription = "Google",
+                    modifier = Modifier.height(24.dp),
+                )
+                Text(
+                    "Continue with Google",
+                    style = MaterialTheme.typography.titleSmall,
+                )
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        if (uiState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AppSpacing.screen),
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        if (!uiState.errorMessage.isNullOrBlank()) {
+            InlineError(
+                message = uiState.errorMessage.orEmpty(),
+                modifier = Modifier.padding(horizontal = AppSpacing.screen),
+            )
+        }
     }
 }
 
 @Composable
 private fun AuthHeroArtwork() {
-    val surfaceColor = MaterialTheme.colorScheme.surface
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(420.dp)
-            .clip(RoundedCornerShape(30.dp))
-            .background(Neutral95),
+            .height(500.dp)
+            .background(MaterialTheme.colorScheme.background),
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val width = size.width
-            val height = size.height
-
-            val leftBlob = Path().apply {
-                moveTo(0f, 0f)
-                lineTo(width * 0.58f, 0f)
-                cubicTo(
-                    width * 0.52f,
-                    height * 0.11f,
-                    width * 0.28f,
-                    height * 0.33f,
-                    0f,
-                    height * 0.35f,
-                )
-                close()
-            }
-            drawPath(leftBlob, color = RoyalBlue)
-
-            val rightBlob = Path().apply {
-                moveTo(width * 0.42f, 0f)
-                lineTo(width, 0f)
-                lineTo(width, height * 0.61f)
-                cubicTo(
-                    width * 0.81f,
-                    height * 0.57f,
-                    width * 0.67f,
-                    height * 0.33f,
-                    width * 0.52f,
-                    height * 0.16f,
-                )
-                close()
-            }
-            drawPath(rightBlob, color = Tangerine)
-
-            drawCircle(
-                color = Peach,
-                radius = width * 0.15f,
-                center = Offset(width * 0.50f, height * 0.50f),
-            )
-
-            val waveStartY = height * 0.40f
-            val linePath = Path().apply {
-                moveTo(width * 0.08f, waveStartY)
-                cubicTo(
-                    width * 0.40f,
-                    waveStartY + 28f,
-                    width * 0.75f,
-                    waveStartY - 24f,
-                    width,
-                    waveStartY + 42f,
-                )
-            }
-            drawPath(
-                path = linePath,
-                color = lerp(SkyBlue, surfaceColor, 0.4f),
-                style = Stroke(width = 3.4f),
-            )
-            drawPath(
-                path = linePath,
-                color = surfaceColor,
-                style = Stroke(width = 1.2f),
-            )
-        }
+        Image(
+            painter = painterResource(id = R.drawable.top_background1),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
 
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 22.dp, bottom = 34.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(start = 40.dp, bottom = 44.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = "Welcome",
-                style = MaterialTheme.typography.headlineMedium,
-                color = Tangerine,
-                fontWeight = FontWeight.Bold,
+                style = TextStyle(
+                    fontSize = 58.sp,
+                    lineHeight = 58.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                ),
+                color = Color(0xFFE97A3B),
             )
             Text(
                 text = "Back",
-                style = MaterialTheme.typography.headlineMedium,
-                color = Tangerine,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 14.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                .padding(horizontal = 14.dp, vertical = 4.dp),
-        ) {
-            Text(
-                text = "Secure Google Login",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TextStyle(
+                    fontSize = 58.sp,
+                    lineHeight = 58.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                ),
+                color = Color(0xFFE97A3B),
             )
         }
     }

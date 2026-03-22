@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    id("com.google.gms.google-services")
+    alias(libs.plugins.google.services)
 }
 
 val backendBaseUrl = providers
@@ -23,7 +23,7 @@ val backendBaseUrlProd = providers
     .get()
 val firebaseWebClientId = providers
     .gradleProperty("FIREBASE_WEB_CLIENT_ID")
-    .orElse("677592163255-j51tmnbjkf847jjofcm25cau6hl0sqai.apps.googleusercontent.com")
+    .orElse("YOUR_WEB_CLIENT_ID.apps.googleusercontent.com")
     .get()
 
 android {
@@ -104,7 +104,6 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.analytics)
     implementation(libs.firebase.auth)
     implementation(libs.play.services.auth)
     implementation(platform(libs.androidx.compose.bom))

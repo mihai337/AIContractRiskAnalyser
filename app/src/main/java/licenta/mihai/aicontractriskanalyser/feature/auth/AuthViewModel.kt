@@ -62,6 +62,7 @@ class AuthViewModel(
         }
     }
 
+
     private fun authAction(action: suspend () -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
