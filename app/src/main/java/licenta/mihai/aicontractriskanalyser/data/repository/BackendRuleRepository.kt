@@ -36,26 +36,26 @@ class BackendRuleRepository(
 
     override suspend fun saveRule(rule: CustomRule) {
         cacheRepository.saveRule(rule)
-        val idToken = authRepository.getIdToken() ?: return
+        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return
         runCatching {
-            backendApi.upsertRule(idToken, rule.toDto())
+            backendApi.upsertRule(rule.toDto())
         }
     }
 
     override suspend fun toggleRule(ruleId: String, enabled: Boolean) {
         cacheRepository.toggleRule(ruleId, enabled)
-        val idToken = authRepository.getIdToken() ?: return
+        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return
         runCatching {
-            backendApi.updateRuleEnabled(idToken, ruleId, enabled)
+            backendApi.updateRuleEnabled(ruleId, enabled)
         }
     }
 
     override suspend fun getEnabledRules(): List<CustomRule> = cacheRepository.getEnabledRules()
 
     suspend fun refreshFromBackend() {
-        val idToken = authRepository.getIdToken() ?: return
+        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return
         runCatching {
-            backendApi.listRules(idToken)
+            backendApi.listRules()
                 .map { it.toDomain() }
                 .forEach { cacheRepository.saveRule(it) }
         }

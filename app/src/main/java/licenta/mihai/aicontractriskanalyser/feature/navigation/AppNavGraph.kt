@@ -50,8 +50,7 @@ fun ContractRiskAnalyzerApp(
         factory = SingleViewModelFactory {
             AuthViewModel(
                 observeAuthStateUseCase = appContainer.observeAuthStateUseCase,
-                signInUseCase = appContainer.signInUseCase,
-                signUpUseCase = appContainer.signUpUseCase,
+                signInWithGoogleUseCase = appContainer.signInWithGoogleUseCase,
                 signOutUseCase = appContainer.signOutUseCase,
             )
         }

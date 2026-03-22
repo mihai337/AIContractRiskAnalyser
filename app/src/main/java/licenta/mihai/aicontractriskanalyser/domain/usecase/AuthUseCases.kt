@@ -10,19 +10,11 @@ class ObserveAuthStateUseCase(
     operator fun invoke(): Flow<AuthState> = authRepository.observeAuthState()
 }
 
-class SignInUseCase(
+class SignInWithGoogleUseCase(
     private val authRepository: AuthRepository,
 ) {
-    suspend operator fun invoke(email: String, password: String) {
-        authRepository.signIn(email, password)
-    }
-}
-
-class SignUpUseCase(
-    private val authRepository: AuthRepository,
-) {
-    suspend operator fun invoke(email: String, password: String) {
-        authRepository.signUp(email, password)
+    suspend operator fun invoke(idToken: String) {
+        authRepository.signInWithGoogleIdToken(idToken)
     }
 }
 

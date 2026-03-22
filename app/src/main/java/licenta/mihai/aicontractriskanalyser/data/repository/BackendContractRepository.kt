@@ -38,9 +38,9 @@ class BackendContractRepository(
 
     override suspend fun saveContract(contractRecord: ContractRecord) {
         cacheRepository.saveContract(contractRecord)
-        val idToken = authRepository.getIdToken() ?: return
+        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return
         runCatching {
-            backendApi.upsertContract(idToken, contractRecord.toDto())
+            backendApi.upsertContract(contractRecord.toDto())
         }
     }
 
@@ -48,16 +48,16 @@ class BackendContractRepository(
         val local = cacheRepository.getContract(contractId)
         if (local != null) return local
 
-        val idToken = authRepository.getIdToken() ?: return null
+        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return null
         return runCatching {
-            backendApi.getContract(idToken, contractId)?.toDomain()
+            backendApi.getContract(contractId)?.toDomain()
         }.getOrNull()?.also { cacheRepository.saveContract(it) }
     }
 
     suspend fun refreshFromBackend() {
-        val idToken = authRepository.getIdToken() ?: return
+        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return
         runCatching {
-            backendApi.listContracts(idToken)
+            backendApi.listContracts()
                 .map { it.toDomain() }
                 .forEach { cacheRepository.saveContract(it) }
         }

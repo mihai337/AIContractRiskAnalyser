@@ -2,152 +2,189 @@ package licenta.mihai.aicontractriskanalyser.data.remote
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 
 class HttpBackendApi(
     private val okHttpClient: OkHttpClient,
     private val json: Json,
 ) : BackendApi {
 
-    override suspend fun extractText(idToken: String, request: ExtractTextRequestDto): ExtractTextResponseDto {
+    override suspend fun extractText(request: ExtractTextRequestDto): ExtractTextResponseDto {
         val requestJson = json.encodeToString(ExtractTextRequestDto.serializer(), request)
         return postAndDecode(
             url = BackendEndpoints.EXTRACT_TEXT,
-            idToken = idToken,
             requestJson = requestJson,
             deserializer = ExtractTextResponseDto.serializer(),
         )
     }
 
-    override suspend fun listContracts(idToken: String): List<ContractRecordDto> {
+    override suspend fun listContracts(): List<ContractRecordDto> {
         return get(
             url = BackendEndpoints.CONTRACTS,
-            idToken = idToken,
             deserializer = ListSerializer(ContractRecordDto.serializer()),
         )
     }
 
-    override suspend fun upsertContract(idToken: String, contract: ContractRecordDto) {
+    override suspend fun upsertContract(contract: ContractRecordDto) {
         val requestJson = json.encodeToString(ContractRecordDto.serializer(), contract)
         postAndIgnoreBody(
             url = BackendEndpoints.contractById(contract.id),
-            idToken = idToken,
             requestJson = requestJson,
         )
     }
 
-    override suspend fun getContract(idToken: String, contractId: String): ContractRecordDto? {
+    override suspend fun getContract(contractId: String): ContractRecordDto? {
         return try {
             get(
                 url = BackendEndpoints.contractById(contractId),
-                idToken = idToken,
                 deserializer = ContractRecordDto.serializer(),
             )
-        } catch (_: Exception) {
-            null
+        } catch (error: BackendApiException.Client) {
+            if (error.statusCode == 404) {
+                null
+            } else {
+                throw error
+            }
         }
     }
 
-    override suspend fun listRules(idToken: String): List<CustomRuleDto> {
+    override suspend fun listRules(): List<CustomRuleDto> {
         return get(
             url = BackendEndpoints.RULES,
-            idToken = idToken,
             deserializer = ListSerializer(CustomRuleDto.serializer()),
         )
     }
 
-    override suspend fun upsertRule(idToken: String, rule: CustomRuleDto) {
+    override suspend fun upsertRule(rule: CustomRuleDto) {
         val requestJson = json.encodeToString(CustomRuleDto.serializer(), rule)
         postAndIgnoreBody(
             url = BackendEndpoints.ruleById(rule.id),
-            idToken = idToken,
             requestJson = requestJson,
         )
     }
 
-    override suspend fun updateRuleEnabled(idToken: String, ruleId: String, enabled: Boolean) {
+    override suspend fun updateRuleEnabled(ruleId: String, enabled: Boolean) {
         val requestJson = json.encodeToString(
-            kotlinx.serialization.json.JsonObject.serializer(),
+            JsonObject.serializer(),
             buildJsonObject { put("enabled", enabled) },
         )
         postAndIgnoreBody(
             url = "${BackendEndpoints.ruleById(ruleId)}/enabled",
-            idToken = idToken,
             requestJson = requestJson,
         )
     }
 
     private suspend fun <T> get(
         url: String,
-        idToken: String,
-        deserializer: kotlinx.serialization.DeserializationStrategy<T>,
+        deserializer: DeserializationStrategy<T>,
     ): T = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", "Bearer $idToken")
             .get()
             .build()
 
-        okHttpClient.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
-            if (!response.isSuccessful) {
-                error("Backend GET failed (${response.code}): $body")
-            }
-            if (body.isBlank()) {
-                error("Backend GET returned empty response for $url")
-            }
-            json.decodeFromString(deserializer, body)
-        }
+        executeAndDecode(request, url, deserializer)
     }
 
     private suspend fun <ResponseBody> postAndDecode(
         url: String,
-        idToken: String,
         requestJson: String,
-        deserializer: kotlinx.serialization.DeserializationStrategy<ResponseBody>,
+        deserializer: DeserializationStrategy<ResponseBody>,
     ): ResponseBody = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", "Bearer $idToken")
             .post(requestJson.toRequestBody("application/json".toMediaType()))
             .build()
 
-        okHttpClient.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
-            if (!response.isSuccessful) {
-                error("Backend POST failed (${response.code}): $body")
-            }
-            json.decodeFromString(deserializer, body)
-        }
+        executeAndDecode(request, url, deserializer)
     }
 
     private suspend fun postAndIgnoreBody(
         url: String,
-        idToken: String,
         requestJson: String,
     ) {
         withContext(Dispatchers.IO) {
             val request = Request.Builder()
                 .url(url)
-                .header("Authorization", "Bearer $idToken")
                 .post(requestJson.toRequestBody("application/json".toMediaType()))
                 .build()
 
-            okHttpClient.newCall(request).execute().use { response ->
-                val body = response.body?.string().orEmpty()
-                if (!response.isSuccessful) {
-                    error("Backend POST failed (${response.code}): $body")
-                }
+            executeWithoutBody(request, url)
+        }
+    }
+
+    private fun <T> executeAndDecode(
+        request: Request,
+        endpoint: String,
+        deserializer: DeserializationStrategy<T>,
+    ): T {
+        val rawBody = executeAndGetBody(request, endpoint)
+        if (rawBody.isBlank()) {
+            throw BackendApiException.Serialization(endpoint, IllegalStateException("Empty response body"))
+        }
+        return try {
+            json.decodeFromString(deserializer, rawBody)
+        } catch (error: SerializationException) {
+            throw BackendApiException.Serialization(endpoint, error)
+        }
+    }
+
+    private fun executeWithoutBody(
+        request: Request,
+        endpoint: String,
+    ) {
+        executeAndGetBody(request, endpoint)
+    }
+
+    private fun executeAndGetBody(
+        request: Request,
+        endpoint: String,
+    ): String {
+        val response = try {
+            okHttpClient.newCall(request).execute()
+        } catch (error: IOException) {
+            throw BackendApiException.Network(endpoint, error)
+        }
+
+        response.use {
+            val body = it.body?.string().orEmpty()
+            if (it.isSuccessful) {
+                return body
             }
+            throw mapError(endpoint, it.code, body)
+        }
+    }
+
+    private fun mapError(endpoint: String, statusCode: Int, rawBody: String): BackendApiException {
+        val payload = runCatching {
+            json.decodeFromString(BackendErrorPayload.serializer(), rawBody)
+        }.getOrNull()
+
+        return when (statusCode) {
+            400, 422 -> BackendApiException.Validation(endpoint, payload?.code, payload?.message)
+            401, 403 -> BackendApiException.Unauthorized(endpoint, payload?.code, payload?.message)
+            429 -> BackendApiException.RateLimited(endpoint, payload?.code, payload?.message)
+            in 500..599 -> BackendApiException.Server(endpoint, statusCode, payload?.code, payload?.message)
+            else -> BackendApiException.Client(endpoint, statusCode, payload?.code, payload?.message)
         }
     }
 }
+
+@kotlinx.serialization.Serializable
+private data class BackendErrorPayload(
+    val code: String? = null,
+    val message: String? = null,
+)
 
 

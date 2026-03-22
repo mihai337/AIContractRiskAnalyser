@@ -12,6 +12,8 @@ import licenta.mihai.aicontractriskanalyser.data.analysis.KeywordClauseDetector
 import licenta.mihai.aicontractriskanalyser.data.analysis.WeightedRiskScorer
 import licenta.mihai.aicontractriskanalyser.data.auth.FirebaseAuthRepository
 import licenta.mihai.aicontractriskanalyser.data.auth.NoOpAuthRepository
+import licenta.mihai.aicontractriskanalyser.data.remote.BackendConfig
+import licenta.mihai.aicontractriskanalyser.data.remote.FirebaseAuthTokenInterceptor
 import licenta.mihai.aicontractriskanalyser.data.remote.HttpBackendApi
 import licenta.mihai.aicontractriskanalyser.data.repository.BackendContractRepository
 import licenta.mihai.aicontractriskanalyser.data.repository.BackendRuleRepository
@@ -26,9 +28,8 @@ import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveContractsUseCa
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveRulesUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveAuthStateUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SaveRuleUseCase
-import licenta.mihai.aicontractriskanalyser.domain.usecase.SignInUseCase
+import licenta.mihai.aicontractriskanalyser.domain.usecase.SignInWithGoogleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignOutUseCase
-import licenta.mihai.aicontractriskanalyser.domain.usecase.SignUpUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ToggleRuleUseCase
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -45,9 +46,20 @@ class AppContainer private constructor(context: Context) {
         explicitNulls = false
     }
 
+    private val authRepository: AuthRepository = if (hasFirebaseConfig) {
+        FirebaseAuthRepository()
+    } else {
+        NoOpAuthRepository()
+    }
+
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(FirebaseAuthTokenInterceptor(authRepository))
         .addInterceptor(HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BASIC
+            level = if (BackendConfig.HTTP_LOGGING_ENABLED) {
+                HttpLoggingInterceptor.Level.BASIC
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
         })
         .build()
 
@@ -56,11 +68,6 @@ class AppContainer private constructor(context: Context) {
         json = json,
     )
 
-    private val authRepository: AuthRepository = if (hasFirebaseConfig) {
-        FirebaseAuthRepository()
-    } else {
-        NoOpAuthRepository()
-    }
 
     private val localContractRepository = InMemoryContractRepository()
     private val localRuleRepository = InMemoryRuleRepository()
@@ -96,8 +103,7 @@ class AppContainer private constructor(context: Context) {
     )
 
     val observeAuthStateUseCase = ObserveAuthStateUseCase(authRepository)
-    val signInUseCase = SignInUseCase(authRepository)
-    val signUpUseCase = SignUpUseCase(authRepository)
+    val signInWithGoogleUseCase = SignInWithGoogleUseCase(authRepository)
     val signOutUseCase = SignOutUseCase(authRepository)
 
     val observeContractsUseCase = ObserveContractsUseCase(contractRepository)

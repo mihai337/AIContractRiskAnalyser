@@ -1,60 +1,240 @@
-# Backend API Contracts (Draft)
+# Backend API Contracts (Client-Driven Spec)
 
-These are the endpoint contracts currently wired in the Android client. They are intentionally clean placeholders so you can adapt paths/payloads later.
+This document mirrors the Android client contracts currently implemented under `app/src/main/java/licenta/mihai/aicontractriskanalyser/data/remote/*`.
 
-Base URL comes from `BuildConfig.BACKEND_BASE_URL` and version prefix `/v1`.
+## Base URL and Version
 
-## Auth
+- Base URL: `BuildConfig.BACKEND_BASE_URL`
+- API version prefix: `/v1`
+- Full endpoint root: `<BACKEND_BASE_URL>/v1`
 
-- All endpoints expect Firebase ID token in header:
+## Authentication
+
+- Header required for protected endpoints:
   - `Authorization: Bearer <firebase_id_token>`
+- Client sign-in method: Google account authentication only (via Firebase Auth + Google Sign-In).
+- Token lifecycle in client:
+  - token attached by interceptor (`FirebaseAuthTokenInterceptor`)
+  - on `401`, client refreshes token once and retries automatically
 
-## PDF Text Extraction
+## Content Type
 
-- `POST /v1/contracts/extract-text`
-- Request:
+- Request body: `application/json`
+- Response body: `application/json`
+
+## Common Types
+
+### Enums
+
+`ClauseType`
+
+```text
+CONFIDENTIALITY
+TERMINATION
+LIABILITY
+PAYMENT
+DATA_PROTECTION
+FORCE_MAJEURE
+GOVERNING_LAW
+INTELLECTUAL_PROPERTY
+DISPUTE_RESOLUTION
+OTHER
+```
+
+`RiskLevel`
+
+```text
+LOW
+MEDIUM
+HIGH
+CRITICAL
+```
+
+`AnalysisStatus`
+
+```text
+PENDING
+ANALYZED
+FAILED
+```
+
+### Shared Object Schemas
+
+```ts
+type ExtractTextRequestDto = {
+  fileName: string;
+  mimeType: string; // usually "application/pdf"
+  base64Content: string; // raw PDF bytes encoded base64 (no data URI prefix)
+};
+
+type ExtractTextResponseDto = {
+  text: string;
+  extractionEngine: string; // e.g. "pdf-text", "ocr", "ocr+pdftext"
+  containsScannedPages: boolean;
+};
+
+type ClauseAnalysisDto = {
+  id: string;
+  type: ClauseType;
+  title: string;
+  snippet: string;
+  confidence: number; // 0..1
+  riskLevel: RiskLevel;
+};
+
+type MissingClauseDto = {
+  type: ClauseType;
+  reason: string;
+  severity: RiskLevel;
+};
+
+type AiSuggestionDto = {
+  id: string;
+  title: string;
+  description: string;
+  priority: RiskLevel;
+};
+
+type RuleAlertDto = {
+  ruleId: string;
+  title: string;
+  description: string;
+  severity: RiskLevel;
+};
+
+type RiskScoreDto = {
+  overallScore: number; // integer 0..100
+  riskLevel: RiskLevel;
+  rationale: string[];
+};
+
+type ContractAnalysisDto = {
+  detectedClauses: ClauseAnalysisDto[];
+  missingClauses: MissingClauseDto[];
+  riskScore: RiskScoreDto;
+  aiSuggestions: AiSuggestionDto[];
+  ruleAlerts: RuleAlertDto[];
+  generatedAtEpochSeconds: number;
+};
+
+type ContractRecordDto = {
+  id: string;
+  fileName: string;
+  sourceUri: string;
+  uploadedAtEpochSeconds: number;
+  status: AnalysisStatus;
+  analysis?: ContractAnalysisDto | null;
+};
+
+type CustomRuleDto = {
+  id: string;
+  name: string;
+  description: string;
+  requiredClause?: ClauseType | null;
+  keyword?: string | null;
+  severity: RiskLevel;
+  enabled: boolean;
+};
+```
+
+## Endpoints
+
+### 1) Extract PDF Text (Literal + OCR)
+
+- Method: `POST`
+- Path: `/v1/contracts/extract-text`
+- Request: `ExtractTextRequestDto`
+- Response: `ExtractTextResponseDto`
+
+Expected backend behavior:
+
+- extract embedded/selectable text for text-based PDFs
+- run OCR for scanned pages / photo-based pages
+- merge results in reading order into `text`
+
+Example request:
 
 ```json
 {
-  "fileName": "contract.pdf",
+  "fileName": "msa.pdf",
   "mimeType": "application/pdf",
-  "base64Content": "...base64-pdf..."
+  "base64Content": "JVBERi0xLjcK..."
 }
 ```
 
-- Response:
+Example response:
 
 ```json
 {
-  "text": "full contract text",
+  "text": "MASTER SERVICES AGREEMENT ...",
   "extractionEngine": "ocr+pdftext",
   "containsScannedPages": true
 }
 ```
 
-Server behavior should support:
-- literal PDF text extraction
-- OCR fallback for scanned pages/photos embedded in PDF
+### 2) Contracts
 
-## Contract Persistence
+#### `GET /v1/contracts`
 
-- `GET /v1/contracts` -> list contracts
-- `GET /v1/contracts/{contractId}` -> contract detail
-- `POST /v1/contracts/{contractId}` -> upsert contract + analysis
+- Response: `ContractRecordDto[]`
 
-Contract payload follows `ContractRecordDto` shape used in client.
+#### `GET /v1/contracts/{contractId}`
 
-## Rule Persistence
+- Path param: `contractId: string`
+- Response: `ContractRecordDto`
 
-- `GET /v1/rules` -> list custom rules
-- `POST /v1/rules/{ruleId}` -> upsert rule
-- `POST /v1/rules/{ruleId}/enabled` -> update enabled state
+#### `POST /v1/contracts/{contractId}`
 
-Enabled toggle body:
+- Path param: `contractId: string`
+- Request body: `ContractRecordDto`
+- Response body: optional (`204` or `{ "ok": true }` both acceptable for current client)
+
+### 3) Rules
+
+#### `GET /v1/rules`
+
+- Response: `CustomRuleDto[]`
+
+#### `POST /v1/rules/{ruleId}`
+
+- Path param: `ruleId: string`
+- Request body: `CustomRuleDto`
+- Response body: optional (`204` or `{ "ok": true }`)
+
+#### `POST /v1/rules/{ruleId}/enabled`
+
+- Path param: `ruleId: string`
+- Request body:
 
 ```json
 {
   "enabled": true
 }
 ```
+
+- Response body: optional (`204` or `{ "ok": true }`)
+
+## Standard Error Envelope
+
+Client expects backend errors to ideally return:
+
+```ts
+type BackendError = {
+  code?: string; // machine-readable, e.g. "VALIDATION_ERROR"
+  message?: string; // user-safe or operator-safe description
+};
+```
+
+Recommended mapping:
+
+- `400/422` -> validation
+- `401/403` -> unauthorized/forbidden
+- `429` -> rate-limited
+- `5xx` -> server errors
+
+## Notes For Backend Team
+
+- `uploadedAtEpochSeconds` and `generatedAtEpochSeconds` are Unix epoch seconds in UTC.
+- Enum values should be sent exactly as uppercase names shown above.
+- Unknown enum values in responses are tolerated by client with safe defaults, but exact values are preferred.
 

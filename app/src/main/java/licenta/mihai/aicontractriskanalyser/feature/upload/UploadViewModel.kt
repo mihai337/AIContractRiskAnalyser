@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import licenta.mihai.aicontractriskanalyser.core.error.toUserMessage
 import licenta.mihai.aicontractriskanalyser.domain.usecase.AnalyzeContractRequest
 import licenta.mihai.aicontractriskanalyser.domain.usecase.AnalyzeContractUseCase
 
@@ -41,7 +42,7 @@ class UploadViewModel(
                     _uiState.update {
                         it.copy(
                             isAnalyzing = false,
-                            errorMessage = throwable.message ?: "Analysis failed",
+                            errorMessage = throwable.toUserMessage(),
                         )
                     }
                 }

@@ -20,6 +20,10 @@ val backendBaseUrlProd = providers
     .gradleProperty("BACKEND_BASE_URL_PROD")
     .orElse(backendBaseUrl)
     .get()
+val firebaseWebClientId = providers
+    .gradleProperty("FIREBASE_WEB_CLIENT_ID")
+    .orElse("YOUR_WEB_CLIENT_ID.apps.googleusercontent.com")
+    .get()
 
 android {
     namespace = "licenta.mihai.aicontractriskanalyser"
@@ -40,6 +44,7 @@ android {
         buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrl\"")
         buildConfigField("String", "BACKEND_ENV", "\"dev\"")
         buildConfigField("boolean", "BACKEND_HTTP_LOGGING_ENABLED", "true")
+        buildConfigField("String", "FIREBASE_WEB_CLIENT_ID", "\"$firebaseWebClientId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -101,6 +106,7 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+    implementation(libs.play.services.auth)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)

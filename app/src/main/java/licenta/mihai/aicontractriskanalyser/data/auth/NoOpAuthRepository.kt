@@ -10,11 +10,7 @@ class NoOpAuthRepository : AuthRepository {
 
     override fun observeAuthState(): Flow<AuthState> = authState
 
-    override suspend fun signIn(email: String, password: String) {
-        throw IllegalStateException("Firebase is not initialized. Add google-services.json to enable authentication.")
-    }
-
-    override suspend fun signUp(email: String, password: String) {
+    override suspend fun signInWithGoogleIdToken(idToken: String) {
         throw IllegalStateException("Firebase is not initialized. Add google-services.json to enable authentication.")
     }
 

@@ -4,7 +4,7 @@ Production-oriented Android (Jetpack Compose) scaffold for contract analysis wit
 
 ## Implemented Vertical Slice
 
-- Firebase Auth integration seam (email/password via `AuthViewModel`)
+- Firebase Auth integration seam (Google account sign-in)
 - Upload a contract PDF from device storage
 - Run baseline analysis pipeline:
   - clause detection
@@ -38,9 +38,25 @@ The app uses interface-based services (`PdfTextExtractor`, `ClauseDetector`, `Ri
 
 ## Setup Notes
 
-- Backend base URL is configured in `app/build.gradle.kts` as `BACKEND_BASE_URL`.
+- Backend base URLs are flavor-driven (`dev`, `staging`, `prod`) and configured through `gradle.properties`:
+  - `BACKEND_BASE_URL_DEV`
+  - `BACKEND_BASE_URL_STAGING`
+  - `BACKEND_BASE_URL_PROD`
 - Endpoint/path contracts are documented in `docs/api-contracts.md`.
 - To enable real Firebase authentication, configure Firebase app resources (e.g. `google-services.json` or manual `FirebaseOptions`) so `FirebaseApp` initializes.
+- Set `FIREBASE_WEB_CLIENT_ID` in `gradle.properties` to your OAuth 2.0 Web client ID from Firebase/Google Cloud console.
+
+### Build flavors
+
+- `devDebug` / `devRelease`: dev backend + HTTP logging enabled
+- `stagingDebug` / `stagingRelease`: staging backend + HTTP logging enabled
+- `prodDebug` / `prodRelease`: prod backend + HTTP logging disabled
+
+### Auth + API reliability behavior
+
+- Firebase ID token is attached by network interceptor.
+- On `401`, client refreshes token once and retries automatically.
+- API errors are mapped to structured exceptions (`BackendApiException`) and user-friendly messages in UI state.
 
 ## Placeholders to Replace / Adapt
 

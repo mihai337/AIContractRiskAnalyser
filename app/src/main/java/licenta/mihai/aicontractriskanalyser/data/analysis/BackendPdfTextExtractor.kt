@@ -18,7 +18,9 @@ class BackendPdfTextExtractor(
 ) : PdfTextExtractor {
 
     override suspend fun extractText(uri: String): String {
-        val idToken = authRepository.getIdToken() ?: return fallbackExtractor.extractText(uri)
+        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) {
+            return fallbackExtractor.extractText(uri)
+        }
 
         return runCatching {
             val parsedUri = Uri.parse(uri)
@@ -31,7 +33,7 @@ class BackendPdfTextExtractor(
                 fileName = fileName,
                 base64Content = Base64.encodeToString(bytes, Base64.NO_WRAP),
             )
-            backendApi.extractText(idToken, request).text
+            backendApi.extractText(request).text
         }.getOrElse {
             fallbackExtractor.extractText(uri)
         }

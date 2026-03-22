@@ -2,9 +2,21 @@ package licenta.mihai.aicontractriskanalyser.data.remote
 
 import licenta.mihai.aicontractriskanalyser.BuildConfig
 
+enum class BackendEnvironment {
+    DEV,
+    STAGING,
+    PROD,
+}
+
 object BackendConfig {
     const val API_VERSION = "v1"
     val BASE_URL: String = BuildConfig.BACKEND_BASE_URL.trimEnd('/')
+    val ENVIRONMENT: BackendEnvironment = when (BuildConfig.BACKEND_ENV.lowercase()) {
+        "prod" -> BackendEnvironment.PROD
+        "staging" -> BackendEnvironment.STAGING
+        else -> BackendEnvironment.DEV
+    }
+    val HTTP_LOGGING_ENABLED: Boolean = BuildConfig.BACKEND_HTTP_LOGGING_ENABLED
 }
 
 object BackendEndpoints {

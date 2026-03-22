@@ -10,11 +10,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import licenta.mihai.aicontractriskanalyser.core.error.toUserMessage
 import licenta.mihai.aicontractriskanalyser.domain.model.AuthState
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveAuthStateUseCase
-import licenta.mihai.aicontractriskanalyser.domain.usecase.SignInUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignOutUseCase
-import licenta.mihai.aicontractriskanalyser.domain.usecase.SignUpUseCase
+import licenta.mihai.aicontractriskanalyser.domain.usecase.SignInWithGoogleUseCase
 
 data class AuthUiState(
     val isLoading: Boolean = false,
@@ -23,8 +23,7 @@ data class AuthUiState(
 
 class AuthViewModel(
     observeAuthStateUseCase: ObserveAuthStateUseCase,
-    private val signInUseCase: SignInUseCase,
-    private val signUpUseCase: SignUpUseCase,
+    private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
     private val signOutUseCase: SignOutUseCase,
 ) : ViewModel() {
 
@@ -46,16 +45,21 @@ class AuthViewModel(
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    fun signIn(email: String, password: String) {
-        authAction { signInUseCase(email, password) }
-    }
-
-    fun signUp(email: String, password: String) {
-        authAction { signUpUseCase(email, password) }
+    fun signInWithGoogleIdToken(idToken: String) {
+        authAction { signInWithGoogleUseCase(idToken) }
     }
 
     fun signOut() {
         authAction { signOutUseCase() }
+    }
+
+    fun onAuthError(throwable: Throwable) {
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                errorMessage = throwable.toUserMessage(),
+            )
+        }
     }
 
     private fun authAction(action: suspend () -> Unit) {
@@ -66,7 +70,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Authentication failed",
+                            errorMessage = throwable.toUserMessage(),
                         )
                     }
                 }

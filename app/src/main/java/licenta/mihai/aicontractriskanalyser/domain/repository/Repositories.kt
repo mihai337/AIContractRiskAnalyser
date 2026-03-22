@@ -21,8 +21,7 @@ interface RuleRepository {
 
 interface AuthRepository {
     fun observeAuthState(): Flow<AuthState>
-    suspend fun signIn(email: String, password: String)
-    suspend fun signUp(email: String, password: String)
+    suspend fun signInWithGoogleIdToken(idToken: String)
     suspend fun signOut()
     suspend fun getIdToken(forceRefresh: Boolean = false): String?
 }
