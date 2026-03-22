@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -16,7 +17,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.AppSpacing
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.InlineError
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.ScreenHeader
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.SectionCard
 
 @Composable
 fun UploadScreen(
@@ -42,33 +46,40 @@ fun UploadScreen(
     }
 
     Column(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(AppSpacing.screen),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.section),
     ) {
-        Text(
-            text = "Upload contract PDF",
-            style = MaterialTheme.typography.headlineSmall,
+        ScreenHeader(
+            title = "Upload Contract",
+            subtitle = "Select a PDF and generate clause-level risk analysis in one step.",
         )
-        Text(
-            text = "Pick a contract file, run automated analysis, and review risk hotspots.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Button(
-            onClick = { pdfPickerLauncher.launch("application/pdf") },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !uiState.isAnalyzing,
-        ) {
-            Text("Select PDF")
-        }
-        if (uiState.isAnalyzing) {
-            CircularProgressIndicator()
-            Text("Analyzing contract...")
-        }
-        if (!uiState.errorMessage.isNullOrBlank()) {
+
+        SectionCard {
             Text(
-                text = "Analysis failed: ${uiState.errorMessage}",
-                color = MaterialTheme.colorScheme.error,
+                text = "Ready for analysis",
+                style = MaterialTheme.typography.titleMedium,
             )
+            Text(
+                text = "Your uploaded contracts are processed securely and then added to your dashboard.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                onClick = { pdfPickerLauncher.launch("application/pdf") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isAnalyzing,
+            ) {
+                Text("Select PDF")
+            }
+            if (uiState.isAnalyzing) {
+                CircularProgressIndicator()
+                Text("Analyzing contract...", style = MaterialTheme.typography.bodyMedium)
+            }
+            if (!uiState.errorMessage.isNullOrBlank()) {
+                InlineError("Analysis failed: ${uiState.errorMessage}")
+            }
         }
     }
 }

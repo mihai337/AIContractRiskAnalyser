@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -21,6 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.AppSpacing
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.ScreenHeader
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.SectionCard
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.StatusPill
 
 @Composable
 fun RulesScreen(
@@ -32,58 +35,59 @@ fun RulesScreen(
     var keyword by remember { mutableStateOf("") }
 
     LazyColumn(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.padding(AppSpacing.screen),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.item),
     ) {
         item {
-            Text("Custom Rules", style = MaterialTheme.typography.headlineSmall)
-            Text("Enable/disable risk rules and add keyword checks.")
+            ScreenHeader(
+                title = "Custom Rules",
+                subtitle = "Enable policy checks and add keyword-based risk triggers.",
+            )
         }
 
         item {
-            Card {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            SectionCard {
+                Text("Add keyword rule", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(
+                    value = ruleName,
+                    onValueChange = { ruleName = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Rule name") },
+                )
+                OutlinedTextField(
+                    value = keyword,
+                    onValueChange = { keyword = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Keyword") },
+                )
+                Button(
+                    onClick = {
+                        if (ruleName.isNotBlank() && keyword.isNotBlank()) {
+                            viewModel.addKeywordRule(ruleName.trim(), keyword.trim())
+                            ruleName = ""
+                            keyword = ""
+                        }
+                    },
                 ) {
-                    OutlinedTextField(
-                        value = ruleName,
-                        onValueChange = { ruleName = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Rule name") },
-                    )
-                    OutlinedTextField(
-                        value = keyword,
-                        onValueChange = { keyword = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Keyword") },
-                    )
-                    Button(
-                        onClick = {
-                            if (ruleName.isNotBlank() && keyword.isNotBlank()) {
-                                viewModel.addKeywordRule(ruleName.trim(), keyword.trim())
-                                ruleName = ""
-                                keyword = ""
-                            }
-                        },
-                    ) {
-                        Text("Add rule")
-                    }
+                    Text("Add rule")
                 }
             }
         }
 
         items(uiState.rules, key = { it.id }) { rule ->
-            Card {
+            SectionCard {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(rule.name, style = MaterialTheme.typography.titleMedium)
-                        Text(rule.description, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            rule.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        StatusPill(if (rule.enabled) "Enabled" else "Disabled")
                     }
                     Switch(
                         checked = rule.enabled,

@@ -2,8 +2,10 @@ package licenta.mihai.aicontractriskanalyser.feature.auth
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -20,6 +22,10 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import licenta.mihai.aicontractriskanalyser.BuildConfig
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.AppSpacing
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.InlineError
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.ScreenHeader
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.SectionCard
 
 @Composable
 fun AuthScreen(
@@ -56,26 +62,41 @@ fun AuthScreen(
     }
 
     Column(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(AppSpacing.screen),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.section),
     ) {
-        Text("Sign in", style = MaterialTheme.typography.headlineSmall)
-        Text("Authenticate with your Google account to enable backend analysis and persistence.")
+        ScreenHeader(
+            title = "Contract Risk Analyzer",
+            subtitle = "Sign in with Google to sync contracts and run secure risk analysis.",
+        )
 
-        Button(
-            onClick = { googleSignInLauncher.launch(googleSignInClient.signInIntent) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !uiState.isLoading,
-        ) {
-            Text("Continue with Google")
-        }
-
-        if (uiState.isLoading) {
-            CircularProgressIndicator()
-        }
-
-        if (!uiState.errorMessage.isNullOrBlank()) {
-            Text(uiState.errorMessage.orEmpty(), color = MaterialTheme.colorScheme.error)
+        SectionCard {
+            Text(
+                text = "Welcome",
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = "One account gives you cloud-backed contract uploads, analysis history, and custom rule management.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                onClick = { googleSignInLauncher.launch(googleSignInClient.signInIntent) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isLoading,
+            ) {
+                Text("Continue with Google")
+            }
+            if (uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    CircularProgressIndicator(modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+            if (!uiState.errorMessage.isNullOrBlank()) {
+                InlineError(uiState.errorMessage.orEmpty())
+            }
         }
     }
 }

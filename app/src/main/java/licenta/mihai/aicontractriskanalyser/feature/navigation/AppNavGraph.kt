@@ -2,11 +2,14 @@ package licenta.mihai.aicontractriskanalyser.feature.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,6 +43,7 @@ data class TopLevelDestination(
     val label: String,
 )
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ContractRiskAnalyzerApp(
     appContainer: AppContainer,
@@ -62,6 +66,7 @@ fun ContractRiskAnalyzerApp(
     val destination = backStackEntry?.destination
 
     val isAuthenticated = authState is AuthState.SignedIn
+    val isDetailsScreen = destination?.route?.startsWith("contract/") == true
 
     LaunchedEffect(isAuthenticated) {
         if (isAuthenticated) {
@@ -95,14 +100,28 @@ fun ContractRiskAnalyzerApp(
     Scaffold(
         modifier = modifier,
         topBar = {
-            if (isAuthenticated && destination?.route != AppRoute.Auth.route) {
-                OutlinedButton(onClick = { authViewModel.signOut() }) {
-                    Text("Sign out")
-                }
+            if (destination?.route != AppRoute.Auth.route) {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Text(
+                            if (isDetailsScreen) "Contract Details" else "AI Contract Risk Analyzer"
+                        )
+                    },
+                    actions = {
+                        if (isAuthenticated) {
+                            TextButton(onClick = { authViewModel.signOut() }) {
+                                Text("Sign out")
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                )
             }
         },
         bottomBar = {
-            val isDetailsScreen = destination?.route?.startsWith("contract/") == true
             if (isAuthenticated && !isDetailsScreen) {
                 NavigationBar {
                     topLevelDestinations.forEach { destinationItem ->
@@ -118,7 +137,7 @@ fun ContractRiskAnalyzerApp(
                                     restoreState = true
                                 }
                             },
-                            icon = { Text(destinationItem.label.take(1)) },
+                            icon = { Text(destinationItem.label.take(1).uppercase()) },
                             label = { Text(destinationItem.label) },
                         )
                     }
