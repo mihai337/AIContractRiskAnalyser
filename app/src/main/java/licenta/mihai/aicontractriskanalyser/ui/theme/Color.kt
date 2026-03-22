@@ -2,18 +2,22 @@ package licenta.mihai.aicontractriskanalyser.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Blue90 = Color(0xFFD9E7FF)
-val Blue80 = Color(0xFFB4CCFF)
-val Blue40 = Color(0xFF2D5CB5)
-val Blue30 = Color(0xFF1C438D)
+val RoyalBlue = Color(0xFF446D9E)
+val RoyalBlueDark = Color(0xFF2F4F78)
+val SkyBlue = Color(0xFFD7E4F5)
 
-val Slate95 = Color(0xFFF4F6FB)
-val Slate90 = Color(0xFFE5EAF4)
-val Slate80 = Color(0xFFC5CFDE)
-val Slate30 = Color(0xFF394658)
-val Slate20 = Color(0xFF2A3340)
-val Slate10 = Color(0xFF171D26)
+val Tangerine = Color(0xFFF5823D)
+val TangerineDark = Color(0xFFD76D2E)
+val Peach = Color(0xFFF4DCCD)
 
-val Mint40 = Color(0xFF1F9D84)
-val Amber40 = Color(0xFFB57A00)
-val Red40 = Color(0xFFC73E39)
+val Neutral100 = Color(0xFFFFFFFF)
+val Neutral98 = Color(0xFFFCFAF8)
+val Neutral95 = Color(0xFFF4F0EC)
+val Neutral90 = Color(0xFFE8E1DB)
+val Neutral60 = Color(0xFF8E8278)
+val Neutral30 = Color(0xFF4A443F)
+val Neutral10 = Color(0xFF221F1C)
+
+val Success = Color(0xFF198C73)
+val Warning = Color(0xFFB66E0E)
+val ErrorRed = Color(0xFFC23C36)

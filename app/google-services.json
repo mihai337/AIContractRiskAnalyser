@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "677592163255",
+    "project_id": "aicontractriskanalyser",
+    "storage_bucket": "aicontractriskanalyser.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:677592163255:android:d61bdfdb14e6bc4ebcbe32",
+        "android_client_info": {
+          "package_name": "licenta.mihai.aicontractriskanalyser"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "677592163255-vvsq2g465vf6iaig07habm2jf1e8e4t9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "licenta.mihai.aicontractriskanalyser",
+            "certificate_hash": "6343bf368c3709a89de15ca62b32cadb9fb1b48e"
+          }
+        },
+        {
+          "client_id": "677592163255-j51tmnbjkf847jjofcm25cau6hl0sqai.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9LBAxPj5AVJidfEkr5KqXUMf7eqm4ryU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "677592163255-j51tmnbjkf847jjofcm25cau6hl0sqai.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

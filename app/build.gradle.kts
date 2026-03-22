@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    id("com.google.gms.google-services")
 }
 
 val backendBaseUrl = providers
@@ -22,7 +23,7 @@ val backendBaseUrlProd = providers
     .get()
 val firebaseWebClientId = providers
     .gradleProperty("FIREBASE_WEB_CLIENT_ID")
-    .orElse("YOUR_WEB_CLIENT_ID.apps.googleusercontent.com")
+    .orElse("677592163255-j51tmnbjkf847jjofcm25cau6hl0sqai.apps.googleusercontent.com")
     .get()
 
 android {
@@ -52,7 +53,6 @@ android {
     productFlavors {
         create("dev") {
             dimension = "environment"
-            applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrlDev\"")
             buildConfigField("String", "BACKEND_ENV", "\"dev\"")
@@ -60,7 +60,6 @@ android {
         }
         create("staging") {
             dimension = "environment"
-            applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
             buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrlStaging\"")
             buildConfigField("String", "BACKEND_ENV", "\"staging\"")
@@ -105,6 +104,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
     implementation(libs.firebase.auth)
     implementation(libs.play.services.auth)
     implementation(platform(libs.androidx.compose.bom))
