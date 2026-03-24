@@ -72,6 +72,17 @@ type ExtractTextResponseDto = {
   containsScannedPages: boolean;
 };
 
+type UploadContractRequestDto = {
+  fileName: string;
+  sourceUri: string;
+  mimeType: string; // usually "application/pdf"
+  base64Content: string;
+};
+
+type AnalyzeContractRequestDto = {
+  selectedRuleIds: string[];
+};
+
 type ClauseAnalysisDto = {
   id: string;
   type: ClauseType;
@@ -138,40 +149,18 @@ type CustomRuleDto = {
 
 ## Endpoints
 
-### 1) Extract PDF Text (Literal + OCR)
+### 1) Contracts
 
-- Method: `POST`
-- Path: `/v1/contracts/extract-text`
-- Request: `ExtractTextRequestDto`
-- Response: `ExtractTextResponseDto`
+#### `POST /v1/contracts/upload`
 
-Expected backend behavior:
+- Request: `UploadContractRequestDto`
+- Response: `ContractRecordDto` with status expected as `PENDING`
 
-- extract embedded/selectable text for text-based PDFs
-- run OCR for scanned pages / photo-based pages
-- merge results in reading order into `text`
+Backend responsibilities during upload:
 
-Example request:
-
-```json
-{
-  "fileName": "msa.pdf",
-  "mimeType": "application/pdf",
-  "base64Content": "JVBERi0xLjcK..."
-}
-```
-
-Example response:
-
-```json
-{
-  "text": "MASTER SERVICES AGREEMENT ...",
-  "extractionEngine": "ocr+pdftext",
-  "containsScannedPages": true
-}
-```
-
-### 2) Contracts
+- store contract artifact/document reference
+- prepare contract metadata record
+- defer AI analysis until explicit analyze action
 
 #### `GET /v1/contracts`
 
@@ -182,13 +171,20 @@ Example response:
 - Path param: `contractId: string`
 - Response: `ContractRecordDto`
 
-#### `POST /v1/contracts/{contractId}`
+#### `POST /v1/contracts/{contractId}/analyze`
 
 - Path param: `contractId: string`
-- Request body: `ContractRecordDto`
-- Response body: optional (`204` or `{ "ok": true }` both acceptable for current client)
+- Request body: `AnalyzeContractRequestDto`
+- Response body: `ContractRecordDto` with status expected as `ANALYZED` or `FAILED`
 
-### 3) Rules
+Backend responsibilities during analyze:
+
+- perform PDF extraction (text + OCR when needed)
+- apply selected custom rules
+- run all AI-related processing (clause detection/classification, risk scoring, missing clauses, suggestions)
+- return full `analysis` payload in `ContractRecordDto`
+
+### 2) Rules
 
 #### `GET /v1/rules`
 

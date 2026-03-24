@@ -18,6 +18,22 @@ class ObserveContractDetailsUseCase(
     operator fun invoke(contractId: String): Flow<ContractRecord?> = contractRepository.observeContract(contractId)
 }
 
+data class UploadContractRequest(
+    val fileName: String,
+    val sourceUri: String,
+)
+
+class UploadContractUseCase(
+    private val contractRepository: ContractRepository,
+) {
+    suspend operator fun invoke(request: UploadContractRequest): ContractRecord {
+        return contractRepository.uploadContract(
+            fileName = request.fileName,
+            sourceUri = request.sourceUri,
+        )
+    }
+}
+
 class ObserveRulesUseCase(
     private val ruleRepository: RuleRepository,
 ) {

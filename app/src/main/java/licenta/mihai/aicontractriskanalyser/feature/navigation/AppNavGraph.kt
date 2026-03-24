@@ -174,12 +174,12 @@ fun ContractRiskAnalyzerApp(
             composable(route = AppRoute.Upload.route) {
                 val uploadViewModel: UploadViewModel = viewModel(
                     factory = SingleViewModelFactory {
-                        UploadViewModel(appContainer.analyzeContractUseCase)
+                        UploadViewModel(appContainer.uploadContractUseCase)
                     }
                 )
                 UploadScreen(
                     viewModel = uploadViewModel,
-                    onContractAnalyzed = { contractId ->
+                    onContractUploaded = { contractId ->
                         navController.navigate(AppRoute.ContractDetails.create(contractId))
                     },
                     modifier = Modifier.fillMaxSize(),
@@ -233,6 +233,8 @@ fun ContractRiskAnalyzerApp(
                         ContractDetailsViewModel(
                             contractId = contractId,
                             observeContractDetailsUseCase = appContainer.observeContractDetailsUseCase,
+                            observeRulesUseCase = appContainer.observeRulesUseCase,
+                            analyzeContractUseCase = appContainer.analyzeContractUseCase,
                         )
                     }
                 )

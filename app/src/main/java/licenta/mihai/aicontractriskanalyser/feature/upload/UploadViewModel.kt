@@ -8,32 +8,33 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import licenta.mihai.aicontractriskanalyser.core.error.toUserMessage
-import licenta.mihai.aicontractriskanalyser.domain.usecase.AnalyzeContractRequest
-import licenta.mihai.aicontractriskanalyser.domain.usecase.AnalyzeContractUseCase
+import licenta.mihai.aicontractriskanalyser.domain.usecase.UploadContractRequest
+import licenta.mihai.aicontractriskanalyser.domain.usecase.UploadContractUseCase
 
 data class UploadUiState(
-    val isAnalyzing: Boolean = false,
-    val lastAnalyzedContractId: String? = null,
+    val isUploading: Boolean = false,
+    val lastUploadedContractId: String? = null,
     val errorMessage: String? = null,
 )
 
 class UploadViewModel(
-    private val analyzeContractUseCase: AnalyzeContractUseCase,
+    private val uploadContractUseCase: UploadContractUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UploadUiState())
     val uiState: StateFlow<UploadUiState> = _uiState.asStateFlow()
 
-    fun analyzeContract(fileName: String, sourceUri: String) {
+    fun uploadContract(fileName: String, sourceUri: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isAnalyzing = true, errorMessage = null) }
-            val request = AnalyzeContractRequest(fileName = fileName, sourceUri = sourceUri)
-            analyzeContractUseCase(request)
+            _uiState.update { it.copy(isUploading = true, errorMessage = null) }
+            runCatching {
+                uploadContractUseCase(UploadContractRequest(fileName = fileName, sourceUri = sourceUri))
+            }
                 .onSuccess { record ->
                     _uiState.update {
                         it.copy(
-                            isAnalyzing = false,
-                            lastAnalyzedContractId = record.id,
+                            isUploading = false,
+                            lastUploadedContractId = record.id,
                             errorMessage = null,
                         )
                     }
@@ -41,7 +42,7 @@ class UploadViewModel(
                 .onFailure { throwable ->
                     _uiState.update {
                         it.copy(
-                            isAnalyzing = false,
+                            isUploading = false,
                             errorMessage = throwable.toUserMessage(),
                         )
                     }
@@ -50,7 +51,7 @@ class UploadViewModel(
     }
 
     fun consumeNavigationSignal() {
-        _uiState.update { it.copy(lastAnalyzedContractId = null) }
+        _uiState.update { it.copy(lastUploadedContractId = null) }
     }
 }
 

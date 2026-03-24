@@ -3,13 +3,6 @@ package licenta.mihai.aicontractriskanalyser.core
 import android.content.Context
 import com.google.firebase.FirebaseApp
 import kotlinx.serialization.json.Json
-import licenta.mihai.aicontractriskanalyser.data.analysis.BackendPdfTextExtractor
-import licenta.mihai.aicontractriskanalyser.data.analysis.AndroidPdfTextExtractor
-import licenta.mihai.aicontractriskanalyser.data.analysis.BaselineMissingClauseDetector
-import licenta.mihai.aicontractriskanalyser.data.analysis.BaselineRuleEngine
-import licenta.mihai.aicontractriskanalyser.data.analysis.BaselineSuggestionGenerator
-import licenta.mihai.aicontractriskanalyser.data.analysis.KeywordClauseDetector
-import licenta.mihai.aicontractriskanalyser.data.analysis.WeightedRiskScorer
 import licenta.mihai.aicontractriskanalyser.data.auth.FirebaseAuthRepository
 import licenta.mihai.aicontractriskanalyser.data.auth.NoOpAuthRepository
 import licenta.mihai.aicontractriskanalyser.data.remote.BackendConfig
@@ -31,6 +24,7 @@ import licenta.mihai.aicontractriskanalyser.domain.usecase.SaveRuleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignInWithGoogleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignOutUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ToggleRuleUseCase
+import licenta.mihai.aicontractriskanalyser.domain.usecase.UploadContractUseCase
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 
@@ -76,6 +70,7 @@ class AppContainer private constructor(context: Context) {
         backendApi = backendApi,
         authRepository = authRepository,
         cacheRepository = localContractRepository,
+        contentResolver = appContext.contentResolver,
     )
     private val ruleRepository: RuleRepository = BackendRuleRepository(
         backendApi = backendApi,
@@ -83,24 +78,8 @@ class AppContainer private constructor(context: Context) {
         cacheRepository = localRuleRepository,
     )
 
-    private val localPdfTextExtractor = AndroidPdfTextExtractor(appContext.contentResolver)
-    private val pdfTextExtractor = BackendPdfTextExtractor(
-        contentResolver = appContext.contentResolver,
-        backendApi = backendApi,
-        authRepository = authRepository,
-        fallbackExtractor = localPdfTextExtractor,
-    )
-
-    val analyzeContractUseCase = AnalyzeContractUseCase(
-        contractRepository = contractRepository,
-        ruleRepository = ruleRepository,
-        pdfTextExtractor = pdfTextExtractor,
-        clauseDetector = KeywordClauseDetector(),
-        missingClauseDetector = BaselineMissingClauseDetector(),
-        riskScorer = WeightedRiskScorer(),
-        suggestionGenerator = BaselineSuggestionGenerator(),
-        ruleEngine = BaselineRuleEngine(),
-    )
+    val uploadContractUseCase = UploadContractUseCase(contractRepository)
+    val analyzeContractUseCase = AnalyzeContractUseCase(contractRepository)
 
     val observeAuthStateUseCase = ObserveAuthStateUseCase(authRepository)
     val signInWithGoogleUseCase = SignInWithGoogleUseCase(authRepository)

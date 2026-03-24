@@ -25,7 +25,7 @@ import licenta.mihai.aicontractriskanalyser.feature.common.ui.SectionCard
 @Composable
 fun UploadScreen(
     viewModel: UploadViewModel,
-    onContractAnalyzed: (String) -> Unit,
+    onContractUploaded: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -35,13 +35,13 @@ fun UploadScreen(
     ) { uri: Uri? ->
         if (uri != null) {
             val fileName = uri.lastPathSegment ?: "contract.pdf"
-            viewModel.analyzeContract(fileName = fileName, sourceUri = uri.toString())
+            viewModel.uploadContract(fileName = fileName, sourceUri = uri.toString())
         }
     }
 
-    LaunchedEffect(uiState.lastAnalyzedContractId) {
-        val contractId = uiState.lastAnalyzedContractId ?: return@LaunchedEffect
-        onContractAnalyzed(contractId)
+    LaunchedEffect(uiState.lastUploadedContractId) {
+        val contractId = uiState.lastUploadedContractId ?: return@LaunchedEffect
+        onContractUploaded(contractId)
         viewModel.consumeNavigationSignal()
     }
 
@@ -53,32 +53,32 @@ fun UploadScreen(
     ) {
         ScreenHeader(
             title = "Upload Contract",
-            subtitle = "Select a PDF and generate clause-level risk analysis in one step.",
+            subtitle = "Upload a PDF to your contract library, then analyze it from details.",
         )
 
         SectionCard {
             Text(
-                text = "Ready for analysis",
+                text = "Ready to upload",
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = "Your uploaded contracts are processed securely and then added to your dashboard.",
+                text = "Once uploaded, open the contract details page to apply custom rules and run analysis.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(
                 onClick = { pdfPickerLauncher.launch("application/pdf") },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isAnalyzing,
+                enabled = !uiState.isUploading,
             ) {
                 Text("Select PDF")
             }
-            if (uiState.isAnalyzing) {
+            if (uiState.isUploading) {
                 CircularProgressIndicator()
-                Text("Analyzing contract...", style = MaterialTheme.typography.bodyMedium)
+                Text("Uploading contract...", style = MaterialTheme.typography.bodyMedium)
             }
             if (!uiState.errorMessage.isNullOrBlank()) {
-                InlineError("Analysis failed: ${uiState.errorMessage}")
+                InlineError("Upload failed: ${uiState.errorMessage}")
             }
         }
     }

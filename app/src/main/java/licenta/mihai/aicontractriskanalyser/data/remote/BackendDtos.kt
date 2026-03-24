@@ -10,6 +10,19 @@ data class ExtractTextRequestDto(
 )
 
 @Serializable
+data class UploadContractRequestDto(
+    val fileName: String,
+    val sourceUri: String,
+    val mimeType: String = "application/pdf",
+    val base64Content: String,
+)
+
+@Serializable
+data class AnalyzeContractRequestDto(
+    val selectedRuleIds: List<String>,
+)
+
+@Serializable
 data class ExtractTextResponseDto(
     val text: String,
     val extractionEngine: String = "unknown",

@@ -20,12 +20,24 @@ class HttpBackendApi(
     private val json: Json,
 ) : BackendApi {
 
-    override suspend fun extractText(request: ExtractTextRequestDto): ExtractTextResponseDto {
-        val requestJson = json.encodeToString(ExtractTextRequestDto.serializer(), request)
+    override suspend fun uploadContract(request: UploadContractRequestDto): ContractRecordDto {
+        val requestJson = json.encodeToString(UploadContractRequestDto.serializer(), request)
         return postAndDecode(
-            url = BackendEndpoints.EXTRACT_TEXT,
+            url = BackendEndpoints.CONTRACT_UPLOAD,
             requestJson = requestJson,
-            deserializer = ExtractTextResponseDto.serializer(),
+            deserializer = ContractRecordDto.serializer(),
+        )
+    }
+
+    override suspend fun analyzeContract(
+        contractId: String,
+        request: AnalyzeContractRequestDto,
+    ): ContractRecordDto {
+        val requestJson = json.encodeToString(AnalyzeContractRequestDto.serializer(), request)
+        return postAndDecode(
+            url = BackendEndpoints.contractAnalyze(contractId),
+            requestJson = requestJson,
+            deserializer = ContractRecordDto.serializer(),
         )
     }
 

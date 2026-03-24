@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import licenta.mihai.aicontractriskanalyser.domain.model.ClauseType
+import licenta.mihai.aicontractriskanalyser.domain.model.AnalysisStatus
 import licenta.mihai.aicontractriskanalyser.domain.model.ContractRecord
 import licenta.mihai.aicontractriskanalyser.domain.model.CustomRule
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskLevel
@@ -28,6 +29,25 @@ class InMemoryContractRepository : ContractRepository {
 
     override suspend fun getContract(contractId: String): ContractRecord? {
         return contracts.value.firstOrNull { it.id == contractId }
+    }
+
+    override suspend fun uploadContract(fileName: String, sourceUri: String): ContractRecord {
+        val record = ContractRecord(
+            fileName = fileName,
+            sourceUri = sourceUri,
+            status = AnalysisStatus.PENDING,
+            analysisResult = null,
+        )
+        saveContract(record)
+        return record
+    }
+
+    override suspend fun analyzeContract(contractId: String, selectedRuleIds: List<String>): ContractRecord {
+        val existing = getContract(contractId)
+            ?: error("Contract not found: $contractId")
+        val updated = existing.copy(status = AnalysisStatus.ANALYZED)
+        saveContract(updated)
+        return updated
     }
 }
 

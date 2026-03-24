@@ -2,19 +2,24 @@ package licenta.mihai.aicontractriskanalyser.feature.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.AppSpacing
+import licenta.mihai.aicontractriskanalyser.feature.common.ui.InlineError
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.ScreenHeader
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.SectionCard
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.StatusPill
@@ -35,12 +40,6 @@ fun ContractDetailsScreen(
     }
 
     val analysis = contract.analysisResult
-    if (analysis == null) {
-        Column(modifier = modifier.padding(AppSpacing.screen)) {
-            ScreenHeader(contract.fileName, "Analysis is not available yet.")
-        }
-        return
-    }
 
     LazyColumn(
         modifier = modifier.padding(AppSpacing.screen),
@@ -49,9 +48,70 @@ fun ContractDetailsScreen(
         item {
             ScreenHeader(
                 title = contract.fileName,
-                subtitle = "Review risk score, detected clauses, gaps, and recommendations.",
+                subtitle = "Apply rules and run analysis from backend.",
             )
         }
+
+        item {
+            SectionCard {
+                Text("Apply custom rules", style = MaterialTheme.typography.titleMedium)
+                if (uiState.availableRules.isEmpty()) {
+                    Text(
+                        "No rules available. Add rules from the Rules tab.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    uiState.availableRules.forEach { rule ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(rule.name, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    rule.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Checkbox(
+                                checked = uiState.selectedRuleIds.contains(rule.id),
+                                onCheckedChange = { selected ->
+                                    viewModel.toggleRuleSelection(rule.id, selected)
+                                },
+                            )
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = { viewModel.analyzeContract() },
+                    enabled = !uiState.isAnalyzing,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(if (uiState.isAnalyzing) "Analyzing..." else "Analyze")
+                }
+
+                if (!uiState.errorMessage.isNullOrBlank()) {
+                    InlineError(uiState.errorMessage.orEmpty())
+                }
+            }
+        }
+
+        if (analysis == null) {
+            item {
+                SectionCard {
+                    Text("No analysis yet", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Run analysis to view risk score, clause detection, and suggestions.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            return@LazyColumn
+        }
+
         item {
             SectionCard {
                 Text("Overall risk", style = MaterialTheme.typography.titleMedium)

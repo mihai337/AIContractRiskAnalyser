@@ -23,8 +23,10 @@ object BackendEndpoints {
     private val root = "${BackendConfig.BASE_URL}/${BackendConfig.API_VERSION}"
 
     val EXTRACT_TEXT = "$root/contracts/extract-text"
+    val CONTRACT_UPLOAD = "$root/contracts/upload"
     val CONTRACTS = "$root/contracts"
     fun contractById(contractId: String): String = "$CONTRACTS/$contractId"
+    fun contractAnalyze(contractId: String): String = "${contractById(contractId)}/analyze"
 
     val RULES = "$root/rules"
     fun ruleById(ruleId: String): String = "$RULES/$ruleId"
