@@ -3,6 +3,7 @@ package licenta.mihai.aicontractriskanalyser.data.repository
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Base64
+import java.net.URLConnection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,10 +62,16 @@ class BackendContractRepository(
             contentResolver.openInputStream(parsedUri)?.use { it.readBytes() }
         } ?: error("Unable to read contract bytes from URI: $sourceUri")
 
+        val mimeType = contentResolver.getType(parsedUri)
+            ?.takeIf { it.isNotBlank() }
+            ?: URLConnection.guessContentTypeFromName(fileName)
+            ?: "application/pdf"
+
         val uploaded = backendApi.uploadContract(
             UploadContractRequestDto(
                 fileName = fileName,
                 sourceUri = sourceUri,
+                mimeType = mimeType,
                 base64Content = Base64.encodeToString(fileBytes, Base64.NO_WRAP),
             )
         ).toDomain()
@@ -106,5 +113,3 @@ class BackendContractRepository(
         }
     }
 }
-
-

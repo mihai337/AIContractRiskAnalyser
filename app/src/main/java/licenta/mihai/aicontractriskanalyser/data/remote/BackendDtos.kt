@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ExtractTextRequestDto(
     val fileName: String,
-    val mimeType: String = "application/pdf",
+    val mimeType: String,
     val base64Content: String,
 )
 
@@ -13,7 +13,7 @@ data class ExtractTextRequestDto(
 data class UploadContractRequestDto(
     val fileName: String,
     val sourceUri: String,
-    val mimeType: String = "application/pdf",
+    val mimeType: String,
     val base64Content: String,
 )
 
