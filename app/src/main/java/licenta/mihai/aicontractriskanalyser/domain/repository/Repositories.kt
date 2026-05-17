@@ -9,9 +9,11 @@ interface ContractRepository {
     fun observeContracts(): Flow<List<ContractRecord>>
     fun observeContract(contractId: String): Flow<ContractRecord?>
     suspend fun saveContract(contractRecord: ContractRecord)
+    suspend fun replaceContracts(contracts: List<ContractRecord>)
     suspend fun getContract(contractId: String): ContractRecord?
     suspend fun uploadContract(fileName: String, sourceUri: String): ContractRecord
     suspend fun analyzeContract(contractId: String, selectedRuleIds: List<String>): ContractRecord
+    suspend fun refreshContracts()
 }
 
 interface RuleRepository {
@@ -27,4 +29,3 @@ interface AuthRepository {
     suspend fun signOut()
     suspend fun getIdToken(forceRefresh: Boolean = false): String?
 }
-

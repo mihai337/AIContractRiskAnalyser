@@ -189,7 +189,11 @@ fun ContractRiskAnalyzerApp(
             composable(route = AppRoute.Contracts.route) {
                 val contractsViewModel: ContractsViewModel = viewModel(
                     factory = SingleViewModelFactory {
-                        ContractsViewModel(appContainer.observeContractsUseCase)
+                        ContractsViewModel(
+                            observeContractsUseCase = appContainer.observeContractsUseCase,
+                            refreshContractsUseCase = appContainer.refreshContractsUseCase,
+                            observeAuthStateUseCase = appContainer.observeAuthStateUseCase,
+                        )
                     }
                 )
                 ContractsScreen(
@@ -246,5 +250,3 @@ fun ContractRiskAnalyzerApp(
         }
     }
 }
-
-

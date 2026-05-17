@@ -10,7 +10,6 @@ import licenta.mihai.aicontractriskanalyser.data.remote.FirebaseAuthTokenInterce
 import licenta.mihai.aicontractriskanalyser.data.remote.HttpBackendApi
 import licenta.mihai.aicontractriskanalyser.data.repository.BackendContractRepository
 import licenta.mihai.aicontractriskanalyser.data.repository.BackendRuleRepository
-import licenta.mihai.aicontractriskanalyser.data.repository.InMemoryContractRepository
 import licenta.mihai.aicontractriskanalyser.data.repository.InMemoryRuleRepository
 import licenta.mihai.aicontractriskanalyser.domain.repository.AuthRepository
 import licenta.mihai.aicontractriskanalyser.domain.repository.ContractRepository
@@ -20,6 +19,7 @@ import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveContractDetail
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveContractsUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveRulesUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveAuthStateUseCase
+import licenta.mihai.aicontractriskanalyser.domain.usecase.RefreshContractsUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SaveRuleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignInWithGoogleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignOutUseCase
@@ -63,13 +63,11 @@ class AppContainer private constructor(context: Context) {
     )
 
 
-    private val localContractRepository = InMemoryContractRepository()
     private val localRuleRepository = InMemoryRuleRepository()
 
     private val contractRepository: ContractRepository = BackendContractRepository(
         backendApi = backendApi,
         authRepository = authRepository,
-        cacheRepository = localContractRepository,
         contentResolver = appContext.contentResolver,
     )
     private val ruleRepository: RuleRepository = BackendRuleRepository(
@@ -86,6 +84,7 @@ class AppContainer private constructor(context: Context) {
     val signOutUseCase = SignOutUseCase(authRepository)
 
     val observeContractsUseCase = ObserveContractsUseCase(contractRepository)
+    val refreshContractsUseCase = RefreshContractsUseCase(contractRepository)
     val observeContractDetailsUseCase = ObserveContractDetailsUseCase(contractRepository)
     val observeRulesUseCase = ObserveRulesUseCase(ruleRepository)
     val saveRuleUseCase = SaveRuleUseCase(ruleRepository)
@@ -102,4 +101,3 @@ class AppContainer private constructor(context: Context) {
         }
     }
 }
-

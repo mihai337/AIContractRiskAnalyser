@@ -65,6 +65,10 @@ data class ContractAnalysisResult(
     val aiSuggestions: List<AiSuggestion>,
     val ruleAlerts: List<RuleAlert>,
     val generatedAt: Instant = Instant.now(),
+    val contractType: String = "UNKNOWN",
+    val contractTypeConfidence: Double = 0.0,
+    val isContract: Boolean = true,
+    val nonContractReason: String? = null,
 )
 
 enum class AnalysisStatus {
@@ -80,6 +84,7 @@ data class ContractRecord(
     val uploadedAt: Instant = Instant.now(),
     val status: AnalysisStatus = AnalysisStatus.PENDING,
     val analysisResult: ContractAnalysisResult? = null,
+    val selectedRuleIds: List<String> = emptyList(),
 )
 
 data class CustomRule(
@@ -91,4 +96,3 @@ data class CustomRule(
     val severity: RiskLevel = RiskLevel.MEDIUM,
     val enabled: Boolean = true,
 )
-

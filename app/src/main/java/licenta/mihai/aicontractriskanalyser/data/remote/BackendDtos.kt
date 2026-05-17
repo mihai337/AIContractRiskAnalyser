@@ -37,6 +37,7 @@ data class ContractRecordDto(
     val uploadedAtEpochSeconds: Long,
     val status: String,
     val analysis: ContractAnalysisDto? = null,
+    val selectedRuleIds: List<String> = emptyList(),
 )
 
 @Serializable
@@ -47,6 +48,10 @@ data class ContractAnalysisDto(
     val aiSuggestions: List<AiSuggestionDto>,
     val ruleAlerts: List<RuleAlertDto>,
     val generatedAtEpochSeconds: Long,
+    val contractType: String? = null,
+    val contractTypeConfidence: Double? = null,
+    val isContract: Boolean? = null,
+    val nonContractReason: String? = null,
 )
 
 @Serializable
@@ -99,4 +104,3 @@ data class CustomRuleDto(
     val severity: String,
     val enabled: Boolean,
 )
-

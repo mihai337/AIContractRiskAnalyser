@@ -21,6 +21,7 @@ internal fun ContractRecord.toDto(): ContractRecordDto {
         uploadedAtEpochSeconds = uploadedAt.epochSecond,
         status = status.name,
         analysis = analysisResult?.toDto(),
+        selectedRuleIds = selectedRuleIds,
     )
 }
 
@@ -32,6 +33,10 @@ internal fun ContractAnalysisResult.toDto(): ContractAnalysisDto {
         aiSuggestions = aiSuggestions.map { it.toDto() },
         ruleAlerts = ruleAlerts.map { it.toDto() },
         generatedAtEpochSeconds = generatedAt.epochSecond,
+        contractType = contractType,
+        contractTypeConfidence = contractTypeConfidence,
+        isContract = isContract,
+        nonContractReason = nonContractReason,
     )
 }
 
@@ -70,6 +75,7 @@ internal fun ContractRecordDto.toDomain(): ContractRecord {
         uploadedAt = Instant.ofEpochSecond(uploadedAtEpochSeconds),
         status = enumValueOrDefault(status, AnalysisStatus.PENDING),
         analysisResult = analysis?.toDomain(),
+        selectedRuleIds = selectedRuleIds,
     )
 }
 
@@ -81,6 +87,10 @@ internal fun ContractAnalysisDto.toDomain(): ContractAnalysisResult {
         aiSuggestions = aiSuggestions.map { it.toDomain() },
         ruleAlerts = ruleAlerts.map { it.toDomain() },
         generatedAt = Instant.ofEpochSecond(generatedAtEpochSeconds),
+        contractType = contractType ?: "UNKNOWN",
+        contractTypeConfidence = contractTypeConfidence ?: 0.0,
+        isContract = isContract ?: true,
+        nonContractReason = nonContractReason,
     )
 }
 
@@ -156,4 +166,3 @@ internal fun CustomRuleDto.toDomain(): CustomRule {
 private inline fun <reified T : Enum<T>> enumValueOrDefault(value: String, default: T): T {
     return enumValues<T>().firstOrNull { it.name == value } ?: default
 }
-

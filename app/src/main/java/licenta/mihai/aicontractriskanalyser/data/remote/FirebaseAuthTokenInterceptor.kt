@@ -11,7 +11,10 @@ class FirebaseAuthTokenInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
-        val initialToken = runBlocking { authRepository.getIdToken(forceRefresh = false) }
+        val initialToken = runBlocking {
+            authRepository.getIdToken(forceRefresh = false)
+                ?: authRepository.getIdToken(forceRefresh = true)
+        }
         val initialRequest = original.newBuilder().apply {
             if (!initialToken.isNullOrBlank()) {
                 header("Authorization", "Bearer $initialToken")
@@ -19,7 +22,7 @@ class FirebaseAuthTokenInterceptor(
         }.build()
 
         val initialResponse = chain.proceed(initialRequest)
-        if (initialResponse.code != 401) {
+        if (initialResponse.code != 401 && initialResponse.code != 403) {
             return initialResponse
         }
 
@@ -33,4 +36,3 @@ class FirebaseAuthTokenInterceptor(
         return chain.proceed(retryRequest)
     }
 }
-

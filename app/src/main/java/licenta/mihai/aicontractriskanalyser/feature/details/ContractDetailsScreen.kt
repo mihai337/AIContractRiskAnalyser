@@ -40,6 +40,7 @@ fun ContractDetailsScreen(
     }
 
     val analysis = contract.analysisResult
+    val displayName = contract.fileName.ifBlank { "Untitled contract" }
 
     LazyColumn(
         modifier = modifier.padding(AppSpacing.screen),
@@ -47,7 +48,7 @@ fun ContractDetailsScreen(
     ) {
         item {
             ScreenHeader(
-                title = contract.fileName,
+                title = displayName,
                 subtitle = "Apply rules and run analysis from backend.",
             )
         }
@@ -99,6 +100,19 @@ fun ContractDetailsScreen(
             }
         }
 
+        if (analysis != null && !analysis.isContract) {
+            item {
+                SectionCard {
+                    Text("Not a contract", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        analysis.nonContractReason ?: "This document does not appear to be a contract.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            return@LazyColumn
+        }
+
         if (analysis == null) {
             item {
                 SectionCard {
@@ -110,6 +124,23 @@ fun ContractDetailsScreen(
                 }
             }
             return@LazyColumn
+        }
+
+        item {
+            SectionCard {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Contract type", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        analysis.contractType.replace('_', ' ').ifBlank { "Unknown" },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "Confidence: ${(analysis.contractTypeConfidence * 100).toInt()}%",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
 
         item {
@@ -177,4 +208,3 @@ fun ContractDetailsScreen(
         }
     }
 }
-

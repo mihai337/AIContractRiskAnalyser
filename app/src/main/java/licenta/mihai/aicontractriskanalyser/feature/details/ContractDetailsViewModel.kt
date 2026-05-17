@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -32,7 +31,7 @@ class ContractDetailsViewModel(
     observeRulesUseCase: ObserveRulesUseCase,
     private val analyzeContractUseCase: AnalyzeContractUseCase,
 ) : ViewModel() {
-    private val selectedRuleIds = MutableStateFlow<Set<String>>(emptySet())
+    private val selectedRuleIds = MutableStateFlow<Set<String>?>(null)
     private val isAnalyzing = MutableStateFlow(false)
     private val errorMessage = MutableStateFlow<String?>(null)
 
@@ -43,11 +42,9 @@ class ContractDetailsViewModel(
         isAnalyzing,
         errorMessage,
     ) { contract, rules, selected, analyzing, error ->
-        val effectiveSelection = if (selected.isEmpty()) {
-            rules.filter { it.enabled }.map { it.id }.toSet()
-        } else {
-            selected
-        }
+        val defaults = rules.filter { it.enabled }.map { it.id }.toSet()
+        val savedSelection = contract?.selectedRuleIds?.toSet().orEmpty()
+        val effectiveSelection = selected ?: savedSelection.ifEmpty { defaults }
         ContractDetailsUiState(
             contract = contract,
             availableRules = rules,
@@ -64,7 +61,8 @@ class ContractDetailsViewModel(
 
     fun toggleRuleSelection(ruleId: String, selected: Boolean) {
         selectedRuleIds.update { current ->
-            if (selected) current + ruleId else current - ruleId
+            val base = current ?: uiState.value.selectedRuleIds
+            if (selected) base + ruleId else base - ruleId
         }
     }
 
@@ -86,4 +84,3 @@ class ContractDetailsViewModel(
         }
     }
 }
-

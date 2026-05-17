@@ -12,6 +12,12 @@ class ObserveContractsUseCase(
     operator fun invoke(): Flow<List<ContractRecord>> = contractRepository.observeContracts()
 }
 
+class RefreshContractsUseCase(
+    private val contractRepository: ContractRepository,
+) {
+    suspend operator fun invoke() = contractRepository.refreshContracts()
+}
+
 class ObserveContractDetailsUseCase(
     private val contractRepository: ContractRepository,
 ) {
@@ -52,4 +58,3 @@ class ToggleRuleUseCase(
     suspend operator fun invoke(ruleId: String, enabled: Boolean) =
         ruleRepository.toggleRule(ruleId, enabled)
 }
-

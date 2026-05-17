@@ -7,8 +7,10 @@ import java.net.URLConnection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import licenta.mihai.aicontractriskanalyser.data.remote.BackendApi
@@ -24,32 +26,41 @@ import licenta.mihai.aicontractriskanalyser.domain.repository.ContractRepository
 class BackendContractRepository(
     private val backendApi: BackendApi,
     private val authRepository: AuthRepository,
-    private val cacheRepository: ContractRepository,
     private val contentResolver: ContentResolver,
 ) : ContractRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val contracts = MutableStateFlow<List<ContractRecord>>(emptyList())
 
     init {
         scope.launch {
             authRepository.observeAuthState().collectLatest { state ->
                 if (state is AuthState.SignedIn) {
-                    refreshFromBackend()
+                    runCatching { refreshFromBackend() }
                 }
             }
         }
     }
 
-    override fun observeContracts(): Flow<List<ContractRecord>> = cacheRepository.observeContracts()
+    override fun observeContracts(): Flow<List<ContractRecord>> = contracts
 
-    override fun observeContract(contractId: String): Flow<ContractRecord?> = cacheRepository.observeContract(contractId)
+    override fun observeContract(contractId: String): Flow<ContractRecord?> {
+        return contracts.map { items -> items.firstOrNull { it.id == contractId } }
+    }
 
     override suspend fun saveContract(contractRecord: ContractRecord) {
-        cacheRepository.saveContract(contractRecord)
+        contracts.value = contracts.value
+            .filterNot { it.id == contractRecord.id }
+            .plus(contractRecord)
+            .sortedByDescending { it.uploadedAt }
         if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return
         runCatching {
             backendApi.upsertContract(contractRecord.toDto())
         }
+    }
+
+    override suspend fun replaceContracts(contracts: List<ContractRecord>) {
+        this.contracts.value = contracts.sortedByDescending { it.uploadedAt }
     }
 
     override suspend fun uploadContract(fileName: String, sourceUri: String): ContractRecord {
@@ -76,7 +87,7 @@ class BackendContractRepository(
             )
         ).toDomain()
 
-        cacheRepository.saveContract(uploaded)
+        saveContract(uploaded)
         return uploaded
     }
 
@@ -90,26 +101,28 @@ class BackendContractRepository(
             request = AnalyzeContractRequestDto(selectedRuleIds = selectedRuleIds),
         ).toDomain()
 
-        cacheRepository.saveContract(analyzed)
+        saveContract(analyzed)
         return analyzed
     }
 
     override suspend fun getContract(contractId: String): ContractRecord? {
-        val local = cacheRepository.getContract(contractId)
+        val local = contracts.value.firstOrNull { it.id == contractId }
         if (local != null) return local
 
         if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return null
         return runCatching {
             backendApi.getContract(contractId)?.toDomain()
-        }.getOrNull()?.also { cacheRepository.saveContract(it) }
+        }.getOrNull()?.also {
+            saveContract(it)
+        }
+    }
+
+    override suspend fun refreshContracts() {
+        refreshFromBackend()
     }
 
     suspend fun refreshFromBackend() {
-        if (authRepository.getIdToken(forceRefresh = false).isNullOrBlank()) return
-        runCatching {
-            backendApi.listContracts()
-                .map { it.toDomain() }
-                .forEach { cacheRepository.saveContract(it) }
-        }
+        val refreshed = backendApi.listContracts().map { it.toDomain() }
+        replaceContracts(refreshed)
     }
 }

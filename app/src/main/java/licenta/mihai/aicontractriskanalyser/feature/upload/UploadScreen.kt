@@ -1,6 +1,8 @@
 package licenta.mihai.aicontractriskanalyser.feature.upload
 
+import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.AppSpacing
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.InlineError
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.ScreenHeader
@@ -30,11 +33,13 @@ fun UploadScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    val context = LocalContext.current
+
     val pdfPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
     ) { uri: Uri? ->
         if (uri != null) {
-            val fileName = uri.lastPathSegment ?: "contract.pdf"
+            val fileName = resolveDisplayName(context, uri) ?: uri.lastPathSegment ?: "contract.pdf"
             viewModel.uploadContract(fileName = fileName, sourceUri = uri.toString())
         }
     }
@@ -84,4 +89,15 @@ fun UploadScreen(
     }
 }
 
-
+private fun resolveDisplayName(context: Context, uri: Uri): String? {
+    if (uri.scheme != "content") {
+        return null
+    }
+    val projection = arrayOf(OpenableColumns.DISPLAY_NAME)
+    return context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        if (nameIndex < 0) return null
+        if (!cursor.moveToFirst()) return null
+        cursor.getString(nameIndex)
+    }
+}
