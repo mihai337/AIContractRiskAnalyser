@@ -47,11 +47,41 @@ data class ContractAnalysisDto(
     val riskScore: RiskScoreDto,
     val aiSuggestions: List<AiSuggestionDto>,
     val ruleAlerts: List<RuleAlertDto>,
+    val clauseInsights: List<ClauseInsightDto> = emptyList(),
     val generatedAtEpochSeconds: Long,
     val contractType: String? = null,
     val contractTypeConfidence: Double? = null,
     val isContract: Boolean? = null,
     val nonContractReason: String? = null,
+)
+
+@Serializable
+data class ClauseInsightDto(
+    val clauseId: String,
+    val riskLevel: String,
+    val riskScore: Int,
+    val confidence: Double,
+    val summary: String,
+    val recommendation: String,
+    val issues: List<ClauseIssueDto> = emptyList(),
+    val evidence: List<RetrievalEvidenceDto> = emptyList(),
+)
+
+@Serializable
+data class ClauseIssueDto(
+    val issueType: String,
+    val severity: String,
+    val explanation: String,
+    val highlightedText: String,
+)
+
+@Serializable
+data class RetrievalEvidenceDto(
+    val clauseId: String,
+    val contractId: String,
+    val clauseType: String,
+    val snippet: String,
+    val distance: Double,
 )
 
 @Serializable

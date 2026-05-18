@@ -58,12 +58,39 @@ data class RiskScore(
     val rationale: List<String>,
 )
 
+data class ClauseInsight(
+    val clauseId: String,
+    val riskLevel: RiskLevel,
+    val riskScore: Int,
+    val confidence: Double,
+    val summary: String,
+    val recommendation: String,
+    val issues: List<ClauseIssue>,
+    val evidence: List<RetrievalEvidence>,
+)
+
+data class ClauseIssue(
+    val issueType: String,
+    val severity: RiskLevel,
+    val explanation: String,
+    val highlightedText: String,
+)
+
+data class RetrievalEvidence(
+    val clauseId: String,
+    val contractId: String,
+    val clauseType: String,
+    val snippet: String,
+    val distance: Double,
+)
+
 data class ContractAnalysisResult(
     val detectedClauses: List<ClauseAnalysis>,
     val missingClauses: List<MissingClause>,
     val riskScore: RiskScore,
     val aiSuggestions: List<AiSuggestion>,
     val ruleAlerts: List<RuleAlert>,
+    val clauseInsights: List<ClauseInsight> = emptyList(),
     val generatedAt: Instant = Instant.now(),
     val contractType: String = "UNKNOWN",
     val contractTypeConfidence: Double = 0.0,

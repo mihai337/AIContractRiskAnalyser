@@ -164,6 +164,7 @@ fun ContractDetailsScreen(
             }
         }
         items(analysis.detectedClauses, key = { it.id }) { clause ->
+            val insight = analysis.clauseInsights.firstOrNull { it.clauseId == clause.id }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(clause.title, style = MaterialTheme.typography.titleSmall)
@@ -173,6 +174,37 @@ fun ContractDetailsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (insight != null) {
+                        Text(
+                            "Summary: ${insight.summary}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text(
+                            "Recommendation: ${insight.recommendation}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (insight.issues.isNotEmpty()) {
+                            Text("Issues", style = MaterialTheme.typography.labelMedium)
+                            insight.issues.forEach { issue ->
+                                Text(
+                                    "${issue.issueType} (${issue.severity.name}): ${issue.explanation}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (insight.evidence.isNotEmpty()) {
+                            Text("Evidence", style = MaterialTheme.typography.labelMedium)
+                            insight.evidence.take(2).forEach { evidence ->
+                                Text(
+                                    "${evidence.clauseType}: ${evidence.snippet.take(120)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -3,11 +3,14 @@ package licenta.mihai.aicontractriskanalyser.data.remote
 import licenta.mihai.aicontractriskanalyser.domain.model.AiSuggestion
 import licenta.mihai.aicontractriskanalyser.domain.model.AnalysisStatus
 import licenta.mihai.aicontractriskanalyser.domain.model.ClauseAnalysis
+import licenta.mihai.aicontractriskanalyser.domain.model.ClauseInsight
+import licenta.mihai.aicontractriskanalyser.domain.model.ClauseIssue
 import licenta.mihai.aicontractriskanalyser.domain.model.ClauseType
 import licenta.mihai.aicontractriskanalyser.domain.model.ContractAnalysisResult
 import licenta.mihai.aicontractriskanalyser.domain.model.ContractRecord
 import licenta.mihai.aicontractriskanalyser.domain.model.CustomRule
 import licenta.mihai.aicontractriskanalyser.domain.model.MissingClause
+import licenta.mihai.aicontractriskanalyser.domain.model.RetrievalEvidence
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskLevel
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskScore
 import licenta.mihai.aicontractriskanalyser.domain.model.RuleAlert
@@ -32,6 +35,7 @@ internal fun ContractAnalysisResult.toDto(): ContractAnalysisDto {
         riskScore = riskScore.toDto(),
         aiSuggestions = aiSuggestions.map { it.toDto() },
         ruleAlerts = ruleAlerts.map { it.toDto() },
+        clauseInsights = clauseInsights.map { it.toDto() },
         generatedAtEpochSeconds = generatedAt.epochSecond,
         contractType = contractType,
         contractTypeConfidence = contractTypeConfidence,
@@ -67,6 +71,38 @@ internal fun RuleAlert.toDto(): RuleAlertDto {
     return RuleAlertDto(ruleId = ruleId, title = title, description = description, severity = severity.name)
 }
 
+internal fun ClauseInsight.toDto(): ClauseInsightDto {
+    return ClauseInsightDto(
+        clauseId = clauseId,
+        riskLevel = riskLevel.name,
+        riskScore = riskScore,
+        confidence = confidence,
+        summary = summary,
+        recommendation = recommendation,
+        issues = issues.map { it.toDto() },
+        evidence = evidence.map { it.toDto() },
+    )
+}
+
+internal fun ClauseIssue.toDto(): ClauseIssueDto {
+    return ClauseIssueDto(
+        issueType = issueType,
+        severity = severity.name,
+        explanation = explanation,
+        highlightedText = highlightedText,
+    )
+}
+
+internal fun RetrievalEvidence.toDto(): RetrievalEvidenceDto {
+    return RetrievalEvidenceDto(
+        clauseId = clauseId,
+        contractId = contractId,
+        clauseType = clauseType,
+        snippet = snippet,
+        distance = distance,
+    )
+}
+
 internal fun ContractRecordDto.toDomain(): ContractRecord {
     return ContractRecord(
         id = id,
@@ -86,6 +122,7 @@ internal fun ContractAnalysisDto.toDomain(): ContractAnalysisResult {
         riskScore = riskScore.toDomain(),
         aiSuggestions = aiSuggestions.map { it.toDomain() },
         ruleAlerts = ruleAlerts.map { it.toDomain() },
+        clauseInsights = clauseInsights.map { it.toDomain() },
         generatedAt = Instant.ofEpochSecond(generatedAtEpochSeconds),
         contractType = contractType ?: "UNKNOWN",
         contractTypeConfidence = contractTypeConfidence ?: 0.0,
@@ -136,6 +173,38 @@ internal fun RuleAlertDto.toDomain(): RuleAlert {
         title = title,
         description = description,
         severity = enumValueOrDefault(severity, RiskLevel.MEDIUM),
+    )
+}
+
+internal fun ClauseInsightDto.toDomain(): ClauseInsight {
+    return ClauseInsight(
+        clauseId = clauseId,
+        riskLevel = enumValueOrDefault(riskLevel, RiskLevel.MEDIUM),
+        riskScore = riskScore,
+        confidence = confidence,
+        summary = summary,
+        recommendation = recommendation,
+        issues = issues.map { it.toDomain() },
+        evidence = evidence.map { it.toDomain() },
+    )
+}
+
+internal fun ClauseIssueDto.toDomain(): ClauseIssue {
+    return ClauseIssue(
+        issueType = issueType,
+        severity = enumValueOrDefault(severity, RiskLevel.MEDIUM),
+        explanation = explanation,
+        highlightedText = highlightedText,
+    )
+}
+
+internal fun RetrievalEvidenceDto.toDomain(): RetrievalEvidence {
+    return RetrievalEvidence(
+        clauseId = clauseId,
+        contractId = contractId,
+        clauseType = clauseType,
+        snippet = snippet,
+        distance = distance,
     )
 }
 
