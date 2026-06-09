@@ -13,6 +13,7 @@ interface ContractRepository {
     suspend fun getContract(contractId: String): ContractRecord?
     suspend fun uploadContract(fileName: String, sourceUri: String): ContractRecord
     suspend fun analyzeContract(contractId: String, selectedRuleIds: List<String>): ContractRecord
+    suspend fun deleteContract(contractId: String)
     suspend fun refreshContracts()
 }
 

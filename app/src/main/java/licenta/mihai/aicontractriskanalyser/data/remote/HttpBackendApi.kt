@@ -97,6 +97,12 @@ class HttpBackendApi(
         )
     }
 
+    override suspend fun deleteContract(contractId: String) {
+        deleteAndIgnoreBody(
+            url = BackendEndpoints.contractById(contractId),
+        )
+    }
+
     private suspend fun <T> get(
         url: String,
         deserializer: DeserializationStrategy<T>,
@@ -130,6 +136,17 @@ class HttpBackendApi(
             val request = Request.Builder()
                 .url(url)
                 .post(requestJson.toRequestBody("application/json".toMediaType()))
+                .build()
+
+            executeWithoutBody(request, url)
+        }
+    }
+
+    private suspend fun deleteAndIgnoreBody(url: String) {
+        withContext(Dispatchers.IO) {
+            val request = Request.Builder()
+                .url(url)
+                .delete()
                 .build()
 
             executeWithoutBody(request, url)
@@ -198,5 +215,3 @@ private data class BackendErrorPayload(
     val code: String? = null,
     val message: String? = null,
 )
-
-

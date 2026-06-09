@@ -12,6 +12,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,14 +24,24 @@ import licenta.mihai.aicontractriskanalyser.feature.common.ui.InlineError
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.ScreenHeader
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.SectionCard
 import licenta.mihai.aicontractriskanalyser.feature.common.ui.StatusPill
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun ContractDetailsScreen(
     viewModel: ContractDetailsViewModel,
     modifier: Modifier = Modifier,
+    onNavigateToContracts: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val contract = uiState.contract
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            if (event is ContractDetailsEvent.NavigateBack) {
+                onNavigateToContracts()
+            }
+        }
+    }
 
     if (contract == null) {
         Column(modifier = modifier.padding(AppSpacing.screen)) {
@@ -88,10 +99,18 @@ fun ContractDetailsScreen(
 
                 Button(
                     onClick = { viewModel.analyzeContract() },
-                    enabled = !uiState.isAnalyzing,
+                    enabled = !uiState.isAnalyzing && !uiState.isDeleting,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(if (uiState.isAnalyzing) "Analyzing..." else "Analyze")
+                }
+
+                TextButton(
+                    onClick = { viewModel.deleteContract() },
+                    enabled = !uiState.isDeleting && !uiState.isAnalyzing,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(if (uiState.isDeleting) "Deleting..." else "Delete contract")
                 }
 
                 if (!uiState.errorMessage.isNullOrBlank()) {

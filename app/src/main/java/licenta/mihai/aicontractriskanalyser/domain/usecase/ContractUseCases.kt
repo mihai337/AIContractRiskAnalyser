@@ -58,3 +58,15 @@ class ToggleRuleUseCase(
     suspend operator fun invoke(ruleId: String, enabled: Boolean) =
         ruleRepository.toggleRule(ruleId, enabled)
 }
+
+class DeleteContractUseCase(
+    private val contractRepository: ContractRepository,
+) {
+    suspend operator fun invoke(contractId: String) = contractRepository.deleteContract(contractId)
+}
+
+class SaveContractUseCase(
+    private val contractRepository: ContractRepository,
+) {
+    suspend operator fun invoke(contract: ContractRecord) = contractRepository.saveContract(contract)
+}

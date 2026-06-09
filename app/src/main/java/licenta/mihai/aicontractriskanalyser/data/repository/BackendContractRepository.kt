@@ -20,6 +20,7 @@ import licenta.mihai.aicontractriskanalyser.data.remote.toDomain
 import licenta.mihai.aicontractriskanalyser.data.remote.toDto
 import licenta.mihai.aicontractriskanalyser.domain.model.AuthState
 import licenta.mihai.aicontractriskanalyser.domain.model.ContractRecord
+import licenta.mihai.aicontractriskanalyser.domain.model.AnalysisStatus
 import licenta.mihai.aicontractriskanalyser.domain.repository.AuthRepository
 import licenta.mihai.aicontractriskanalyser.domain.repository.ContractRepository
 
@@ -101,8 +102,13 @@ class BackendContractRepository(
             request = AnalyzeContractRequestDto(selectedRuleIds = selectedRuleIds),
         ).toDomain()
 
-        saveContract(analyzed)
-        return analyzed
+        val pending = analyzed.copy(
+            status = AnalysisStatus.PENDING,
+            analysisResult = null,
+        )
+
+        saveContract(pending)
+        return pending
     }
 
     override suspend fun getContract(contractId: String): ContractRecord? {
@@ -124,5 +130,14 @@ class BackendContractRepository(
     suspend fun refreshFromBackend() {
         val refreshed = backendApi.listContracts().map { it.toDomain() }
         replaceContracts(refreshed)
+    }
+
+    override suspend fun deleteContract(contractId: String) {
+        require(authRepository.getIdToken(forceRefresh = false) != null) {
+            "You must be signed in to delete a contract."
+        }
+
+        backendApi.deleteContract(contractId)
+        contracts.value = contracts.value.filterNot { it.id == contractId }
     }
 }

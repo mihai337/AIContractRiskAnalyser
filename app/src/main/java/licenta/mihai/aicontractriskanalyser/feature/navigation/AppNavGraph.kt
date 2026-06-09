@@ -239,12 +239,26 @@ fun ContractRiskAnalyzerApp(
                             observeContractDetailsUseCase = appContainer.observeContractDetailsUseCase,
                             observeRulesUseCase = appContainer.observeRulesUseCase,
                             analyzeContractUseCase = appContainer.analyzeContractUseCase,
+                            deleteContractUseCase = appContainer.deleteContractUseCase,
+                            saveContractUseCase = appContainer.saveContractUseCase,
                         )
                     }
                 )
                 ContractDetailsScreen(
                     viewModel = detailsViewModel,
                     modifier = Modifier.fillMaxSize(),
+                    onNavigateToContracts = {
+                        val popped = navController.popBackStack(AppRoute.Contracts.route, inclusive = false)
+                        if (!popped) {
+                            navController.navigate(AppRoute.Contracts.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    },
                 )
             }
         }

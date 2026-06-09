@@ -20,11 +20,13 @@ import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveContractsUseCa
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveRulesUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveAuthStateUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.RefreshContractsUseCase
+import licenta.mihai.aicontractriskanalyser.domain.usecase.SaveContractUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SaveRuleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignInWithGoogleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.SignOutUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ToggleRuleUseCase
 import licenta.mihai.aicontractriskanalyser.domain.usecase.UploadContractUseCase
+import licenta.mihai.aicontractriskanalyser.domain.usecase.DeleteContractUseCase
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 
@@ -78,6 +80,8 @@ class AppContainer private constructor(context: Context) {
 
     val uploadContractUseCase = UploadContractUseCase(contractRepository)
     val analyzeContractUseCase = AnalyzeContractUseCase(contractRepository)
+    val deleteContractUseCase = DeleteContractUseCase(contractRepository)
+    val saveContractUseCase = SaveContractUseCase(contractRepository)
 
     val observeAuthStateUseCase = ObserveAuthStateUseCase(authRepository)
     val signInWithGoogleUseCase = SignInWithGoogleUseCase(authRepository)
