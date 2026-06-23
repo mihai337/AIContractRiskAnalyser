@@ -185,42 +185,79 @@ fun ContractDetailsScreen(
         items(analysis.detectedClauses, key = { it.id }) { clause ->
             val insight = analysis.clauseInsights.firstOrNull { it.clauseId == clause.id }
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(clause.title, style = MaterialTheme.typography.titleSmall)
-                    StatusPill("${clause.type.name} | ${clause.riskLevel.name}")
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(clause.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        StatusPill("${clause.type.name} | ${clause.riskLevel.name}")
+                    }
+
                     Text(
-                        clause.snippet,
-                        style = MaterialTheme.typography.bodySmall,
+                        "\"${clause.snippet.trim()}\"",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+
                     if (insight != null) {
-                        Text(
-                            "Summary: ${insight.summary}",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        Text(
-                            "Recommendation: ${insight.recommendation}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "Summary",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                insight.summary,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "Recommendation",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                insight.recommendation,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+
                         if (insight.issues.isNotEmpty()) {
-                            Text("Issues", style = MaterialTheme.typography.labelMedium)
-                            insight.issues.forEach { issue ->
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "${issue.issueType} (${issue.severity.name}): ${issue.explanation}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    "Issues",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.error
                                 )
+                                insight.issues.forEach { issue ->
+                                    Text(
+                                        "• ${issue.issueType} (${issue.severity.name}): ${issue.explanation}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
+
                         if (insight.evidence.isNotEmpty()) {
-                            Text("Evidence", style = MaterialTheme.typography.labelMedium)
-                            insight.evidence.take(2).forEach { evidence ->
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "${evidence.clauseType}: ${evidence.snippet.take(120)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    "Evidence",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.tertiary
                                 )
+                                insight.evidence.take(2).forEach { evidence ->
+                                    Text(
+                                        "• ${evidence.clauseType}: ${evidence.snippet.take(120).trim()}...",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
