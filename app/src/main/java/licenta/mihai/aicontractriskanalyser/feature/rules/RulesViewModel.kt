@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import licenta.mihai.aicontractriskanalyser.domain.model.ClauseType
 import licenta.mihai.aicontractriskanalyser.domain.model.CustomRule
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskLevel
 import licenta.mihai.aicontractriskanalyser.domain.usecase.ObserveRulesUseCase
@@ -37,13 +38,17 @@ class RulesViewModel(
         }
     }
 
-    fun addKeywordRule(name: String, keyword: String) {
+    /**
+     * Creates a rule that checks the contract for [clauseType]. If a clause of that type is
+     * found it's analysed against [policy]; if not, it's reported as a missing clause.
+     */
+    fun addRule(name: String, clauseType: ClauseType, policy: String) {
         viewModelScope.launch {
             saveRuleUseCase(
                 CustomRule(
                     name = name,
-                    description = "Custom keyword trigger for '$keyword'.",
-                    keyword = keyword,
+                    description = policy,
+                    requiredClause = clauseType,
                     severity = RiskLevel.MEDIUM,
                 )
             )

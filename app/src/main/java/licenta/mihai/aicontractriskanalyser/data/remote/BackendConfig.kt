@@ -26,7 +26,7 @@ object BackendEndpoints {
     val CONTRACT_UPLOAD = "$root/contracts/upload"
     val CONTRACTS = "$root/contracts"
     fun contractById(contractId: String): String = "$CONTRACTS/$contractId"
-    fun contractAnalyze(contractId: String): String = "${contractById(contractId)}/analyze"
+    fun contractAnalysisJobs(contractId: String): String = "${contractById(contractId)}/analysis-jobs"
 
     val RULES = "$root/rules"
     fun ruleById(ruleId: String): String = "$RULES/$ruleId"

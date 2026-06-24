@@ -2,7 +2,7 @@ package licenta.mihai.aicontractriskanalyser.data.remote
 
 interface BackendApi {
     suspend fun uploadContract(request: UploadContractRequestDto): ContractRecordDto
-    suspend fun analyzeContract(contractId: String, request: AnalyzeContractRequestDto): ContractRecordDto
+    suspend fun startAnalysis(contractId: String, request: AnalyzeContractRequestDto)
     suspend fun listContracts(): List<ContractRecordDto>
     suspend fun upsertContract(contract: ContractRecordDto)
     suspend fun getContract(contractId: String): ContractRecordDto?

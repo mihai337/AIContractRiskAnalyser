@@ -97,14 +97,19 @@ class BackendContractRepository(
             "You must be signed in to analyze a contract."
         }
 
-        val analyzed = backendApi.analyzeContract(
+        backendApi.startAnalysis(
             contractId = contractId,
             request = AnalyzeContractRequestDto(selectedRuleIds = selectedRuleIds),
-        ).toDomain()
+        )
 
-        val pending = analyzed.copy(
+        val existing = contracts.value.firstOrNull { it.id == contractId }
+            ?: backendApi.getContract(contractId)?.toDomain()
+            ?: error("Contract not found: $contractId")
+
+        val pending = existing.copy(
             status = AnalysisStatus.PENDING,
             analysisResult = null,
+            selectedRuleIds = selectedRuleIds,
         )
 
         saveContract(pending)

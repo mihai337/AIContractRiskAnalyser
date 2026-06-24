@@ -64,7 +64,6 @@ data class ClauseInsightDto(
     val summary: String,
     val recommendation: String,
     val issues: List<ClauseIssueDto> = emptyList(),
-    val evidence: List<RetrievalEvidenceDto> = emptyList(),
 )
 
 @Serializable
@@ -73,15 +72,6 @@ data class ClauseIssueDto(
     val severity: String,
     val explanation: String,
     val highlightedText: String,
-)
-
-@Serializable
-data class RetrievalEvidenceDto(
-    val clauseId: String,
-    val contractId: String,
-    val clauseType: String,
-    val snippet: String,
-    val distance: Double,
 )
 
 @Serializable

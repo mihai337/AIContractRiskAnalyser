@@ -243,23 +243,6 @@ fun ContractDetailsScreen(
                                 }
                             }
                         }
-
-                        if (insight.evidence.isNotEmpty()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    "Evidence",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.tertiary
-                                )
-                                insight.evidence.take(2).forEach { evidence ->
-                                    Text(
-                                        "• ${evidence.clauseType}: ${evidence.snippet.take(120).trim()}...",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
             }

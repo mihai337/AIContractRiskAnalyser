@@ -10,7 +10,6 @@ import licenta.mihai.aicontractriskanalyser.domain.model.ContractAnalysisResult
 import licenta.mihai.aicontractriskanalyser.domain.model.ContractRecord
 import licenta.mihai.aicontractriskanalyser.domain.model.CustomRule
 import licenta.mihai.aicontractriskanalyser.domain.model.MissingClause
-import licenta.mihai.aicontractriskanalyser.domain.model.RetrievalEvidence
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskLevel
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskScore
 import licenta.mihai.aicontractriskanalyser.domain.model.RuleAlert
@@ -80,7 +79,6 @@ internal fun ClauseInsight.toDto(): ClauseInsightDto {
         summary = summary,
         recommendation = recommendation,
         issues = issues.map { it.toDto() },
-        evidence = evidence.map { it.toDto() },
     )
 }
 
@@ -90,16 +88,6 @@ internal fun ClauseIssue.toDto(): ClauseIssueDto {
         severity = severity.name,
         explanation = explanation,
         highlightedText = highlightedText,
-    )
-}
-
-internal fun RetrievalEvidence.toDto(): RetrievalEvidenceDto {
-    return RetrievalEvidenceDto(
-        clauseId = clauseId,
-        contractId = contractId,
-        clauseType = clauseType,
-        snippet = snippet,
-        distance = distance,
     )
 }
 
@@ -185,7 +173,6 @@ internal fun ClauseInsightDto.toDomain(): ClauseInsight {
         summary = summary,
         recommendation = recommendation,
         issues = issues.map { it.toDomain() },
-        evidence = evidence.map { it.toDomain() },
     )
 }
 
@@ -195,16 +182,6 @@ internal fun ClauseIssueDto.toDomain(): ClauseIssue {
         severity = enumValueOrDefault(severity, RiskLevel.MEDIUM),
         explanation = explanation,
         highlightedText = highlightedText,
-    )
-}
-
-internal fun RetrievalEvidenceDto.toDomain(): RetrievalEvidence {
-    return RetrievalEvidence(
-        clauseId = clauseId,
-        contractId = contractId,
-        clauseType = clauseType,
-        snippet = snippet,
-        distance = distance,
     )
 }
 

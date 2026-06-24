@@ -29,15 +29,16 @@ class HttpBackendApi(
         )
     }
 
-    override suspend fun analyzeContract(
+    override suspend fun startAnalysis(
         contractId: String,
         request: AnalyzeContractRequestDto,
-    ): ContractRecordDto {
+    ) {
         val requestJson = json.encodeToString(AnalyzeContractRequestDto.serializer(), request)
-        return postAndDecode(
-            url = BackendEndpoints.contractAnalyze(contractId),
+        // Fire-and-forget: the backend runs the analysis asynchronously (202 Accepted)
+        // and the result is picked up by a later contract refresh.
+        postAndIgnoreBody(
+            url = BackendEndpoints.contractAnalysisJobs(contractId),
             requestJson = requestJson,
-            deserializer = ContractRecordDto.serializer(),
         )
     }
 

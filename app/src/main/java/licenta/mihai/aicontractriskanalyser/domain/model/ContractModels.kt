@@ -66,7 +66,6 @@ data class ClauseInsight(
     val summary: String,
     val recommendation: String,
     val issues: List<ClauseIssue>,
-    val evidence: List<RetrievalEvidence>,
 )
 
 data class ClauseIssue(
@@ -74,14 +73,6 @@ data class ClauseIssue(
     val severity: RiskLevel,
     val explanation: String,
     val highlightedText: String,
-)
-
-data class RetrievalEvidence(
-    val clauseId: String,
-    val contractId: String,
-    val clauseType: String,
-    val snippet: String,
-    val distance: Double,
 )
 
 data class ContractAnalysisResult(
