@@ -195,13 +195,6 @@ fun ContractDetailsScreen(
                         StatusPill("${clause.type.name} | ${clause.riskLevel.name}")
                     }
 
-                    Text(
-                        "\"${clause.snippet.trim()}\"",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
                     if (insight != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
