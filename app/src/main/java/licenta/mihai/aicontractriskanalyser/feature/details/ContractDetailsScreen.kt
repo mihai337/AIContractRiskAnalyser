@@ -257,18 +257,5 @@ fun ContractDetailsScreen(
                 }
             }
         }
-        item {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("AI Suggestions", style = MaterialTheme.typography.titleMedium)
-                    analysis.aiSuggestions.take(5).forEach { suggestion ->
-                        Text(
-                            "${suggestion.title}: ${suggestion.description}",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
     }
 }

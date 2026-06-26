@@ -1,6 +1,5 @@
 package licenta.mihai.aicontractriskanalyser.data.remote
 
-import licenta.mihai.aicontractriskanalyser.domain.model.AiSuggestion
 import licenta.mihai.aicontractriskanalyser.domain.model.AnalysisStatus
 import licenta.mihai.aicontractriskanalyser.domain.model.ClauseAnalysis
 import licenta.mihai.aicontractriskanalyser.domain.model.ClauseInsight
@@ -12,7 +11,6 @@ import licenta.mihai.aicontractriskanalyser.domain.model.CustomRule
 import licenta.mihai.aicontractriskanalyser.domain.model.MissingClause
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskLevel
 import licenta.mihai.aicontractriskanalyser.domain.model.RiskScore
-import licenta.mihai.aicontractriskanalyser.domain.model.RuleAlert
 import java.time.Instant
 
 internal fun ContractRecord.toDto(): ContractRecordDto {
@@ -32,8 +30,6 @@ internal fun ContractAnalysisResult.toDto(): ContractAnalysisDto {
         detectedClauses = detectedClauses.map { it.toDto() },
         missingClauses = missingClauses.map { it.toDto() },
         riskScore = riskScore.toDto(),
-        aiSuggestions = aiSuggestions.map { it.toDto() },
-        ruleAlerts = ruleAlerts.map { it.toDto() },
         clauseInsights = clauseInsights.map { it.toDto() },
         generatedAtEpochSeconds = generatedAt.epochSecond,
         contractType = contractType,
@@ -60,14 +56,6 @@ internal fun MissingClause.toDto(): MissingClauseDto {
 
 internal fun RiskScore.toDto(): RiskScoreDto {
     return RiskScoreDto(overallScore = overallScore, riskLevel = riskLevel.name, rationale = rationale)
-}
-
-internal fun AiSuggestion.toDto(): AiSuggestionDto {
-    return AiSuggestionDto(id = id, title = title, description = description, priority = priority.name)
-}
-
-internal fun RuleAlert.toDto(): RuleAlertDto {
-    return RuleAlertDto(ruleId = ruleId, title = title, description = description, severity = severity.name)
 }
 
 internal fun ClauseInsight.toDto(): ClauseInsightDto {
@@ -108,8 +96,6 @@ internal fun ContractAnalysisDto.toDomain(): ContractAnalysisResult {
         detectedClauses = detectedClauses.map { it.toDomain() },
         missingClauses = missingClauses.map { it.toDomain() },
         riskScore = riskScore.toDomain(),
-        aiSuggestions = aiSuggestions.map { it.toDomain() },
-        ruleAlerts = ruleAlerts.map { it.toDomain() },
         clauseInsights = clauseInsights.map { it.toDomain() },
         generatedAt = Instant.ofEpochSecond(generatedAtEpochSeconds),
         contractType = contractType ?: "UNKNOWN",
@@ -146,23 +132,6 @@ internal fun RiskScoreDto.toDomain(): RiskScore {
     )
 }
 
-internal fun AiSuggestionDto.toDomain(): AiSuggestion {
-    return AiSuggestion(
-        id = id,
-        title = title,
-        description = description,
-        priority = enumValueOrDefault(priority, RiskLevel.MEDIUM),
-    )
-}
-
-internal fun RuleAlertDto.toDomain(): RuleAlert {
-    return RuleAlert(
-        ruleId = ruleId,
-        title = title,
-        description = description,
-        severity = enumValueOrDefault(severity, RiskLevel.MEDIUM),
-    )
-}
 
 internal fun ClauseInsightDto.toDomain(): ClauseInsight {
     return ClauseInsight(
@@ -191,7 +160,6 @@ internal fun CustomRule.toDto(): CustomRuleDto {
         name = name,
         description = description,
         requiredClause = requiredClause?.name,
-        keyword = keyword,
         severity = severity.name,
         enabled = enabled,
     )
@@ -203,7 +171,6 @@ internal fun CustomRuleDto.toDomain(): CustomRule {
         name = name,
         description = description,
         requiredClause = requiredClause?.let { enumValueOrDefault(it, ClauseType.OTHER) },
-        keyword = keyword,
         severity = enumValueOrDefault(severity, RiskLevel.MEDIUM),
         enabled = enabled,
     )

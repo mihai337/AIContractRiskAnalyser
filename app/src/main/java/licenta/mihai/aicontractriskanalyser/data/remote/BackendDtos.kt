@@ -45,8 +45,6 @@ data class ContractAnalysisDto(
     val detectedClauses: List<ClauseAnalysisDto>,
     val missingClauses: List<MissingClauseDto>,
     val riskScore: RiskScoreDto,
-    val aiSuggestions: List<AiSuggestionDto>,
-    val ruleAlerts: List<RuleAlertDto>,
     val clauseInsights: List<ClauseInsightDto> = emptyList(),
     val generatedAtEpochSeconds: Long,
     val contractType: String? = null,
@@ -92,22 +90,6 @@ data class MissingClauseDto(
 )
 
 @Serializable
-data class AiSuggestionDto(
-    val id: String,
-    val title: String,
-    val description: String,
-    val priority: String,
-)
-
-@Serializable
-data class RuleAlertDto(
-    val ruleId: String,
-    val title: String,
-    val description: String,
-    val severity: String,
-)
-
-@Serializable
 data class RiskScoreDto(
     val overallScore: Int,
     val riskLevel: String,
@@ -120,7 +102,6 @@ data class CustomRuleDto(
     val name: String,
     val description: String,
     val requiredClause: String? = null,
-    val keyword: String? = null,
     val severity: String,
     val enabled: Boolean,
 )

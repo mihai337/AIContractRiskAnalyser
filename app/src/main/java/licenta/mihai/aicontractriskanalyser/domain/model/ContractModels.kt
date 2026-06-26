@@ -38,20 +38,6 @@ data class MissingClause(
     val severity: RiskLevel,
 )
 
-data class AiSuggestion(
-    val id: String = UUID.randomUUID().toString(),
-    val title: String,
-    val description: String,
-    val priority: RiskLevel,
-)
-
-data class RuleAlert(
-    val ruleId: String,
-    val title: String,
-    val description: String,
-    val severity: RiskLevel,
-)
-
 data class RiskScore(
     val overallScore: Int,
     val riskLevel: RiskLevel,
@@ -79,8 +65,6 @@ data class ContractAnalysisResult(
     val detectedClauses: List<ClauseAnalysis>,
     val missingClauses: List<MissingClause>,
     val riskScore: RiskScore,
-    val aiSuggestions: List<AiSuggestion>,
-    val ruleAlerts: List<RuleAlert>,
     val clauseInsights: List<ClauseInsight> = emptyList(),
     val generatedAt: Instant = Instant.now(),
     val contractType: String = "UNKNOWN",
@@ -110,7 +94,6 @@ data class CustomRule(
     val name: String,
     val description: String,
     val requiredClause: ClauseType? = null,
-    val keyword: String? = null,
     val severity: RiskLevel = RiskLevel.MEDIUM,
     val enabled: Boolean = true,
 )
