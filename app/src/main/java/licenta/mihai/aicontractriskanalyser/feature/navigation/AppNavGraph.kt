@@ -2,7 +2,12 @@ package licenta.mihai.aicontractriskanalyser.feature.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -16,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -43,6 +49,7 @@ import licenta.mihai.aicontractriskanalyser.feature.upload.UploadViewModel
 data class TopLevelDestination(
     val route: AppRoute,
     val label: String,
+    val icon: ImageVector,
 )
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -88,14 +95,17 @@ fun ContractRiskAnalyzerApp(
         TopLevelDestination(
             route = AppRoute.Upload,
             label = "Upload",
+            icon = Icons.Outlined.UploadFile,
         ),
         TopLevelDestination(
             route = AppRoute.Contracts,
             label = "Contracts",
+            icon = Icons.Outlined.Description,
         ),
         TopLevelDestination(
             route = AppRoute.Rules,
             label = "Rules",
+            icon = Icons.Outlined.Tune,
         ),
     )
 
@@ -142,7 +152,12 @@ fun ContractRiskAnalyzerApp(
                                     restoreState = true
                                 }
                             },
-                            icon = { Text(destinationItem.label.take(1).uppercase()) },
+                            icon = {
+                                Icon(
+                                    imageVector = destinationItem.icon,
+                                    contentDescription = destinationItem.label,
+                                )
+                            },
                             label = { Text(destinationItem.label) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
