@@ -38,10 +38,7 @@ class RulesViewModel(
         }
     }
 
-    /**
-     * Creates a rule that checks the contract for [clauseType]. If a clause of that type is
-     * found it's analysed against [policy]; if not, it's reported as a missing clause.
-     */
+
     fun addRule(name: String, clauseType: ClauseType, policy: String) {
         viewModelScope.launch {
             saveRuleUseCase(

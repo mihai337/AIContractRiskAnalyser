@@ -41,7 +41,7 @@ fun RulesScreen(
     val uiState by viewModel.uiState.collectAsState()
     var ruleName by remember { mutableStateOf("") }
     var policy by remember { mutableStateOf("") }
-    var selectedType by remember { mutableStateOf(ClauseType.CONFIDENTIALITY) }
+    var selectedType by remember { mutableStateOf<ClauseType?>(null) }
     var typeMenuOpen by remember { mutableStateOf(false) }
     val clauseTypeOptions = remember { ClauseType.entries.filter { it != ClauseType.OTHER } }
 
@@ -78,10 +78,11 @@ fun RulesScreen(
                     onExpandedChange = { typeMenuOpen = it },
                 ) {
                     OutlinedTextField(
-                        value = selectedType.name.replace('_', ' '),
+                        value = selectedType?.name?.replace('_', ' ') ?: "",
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Clause type") },
+                        placeholder = { Text("Select a clause type") },
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenuOpen)
                         },
@@ -106,12 +107,15 @@ fun RulesScreen(
                 }
                 Button(
                     onClick = {
-                        if (ruleName.isNotBlank() && policy.isNotBlank()) {
-                            viewModel.addRule(ruleName.trim(), selectedType, policy.trim())
+                        val type = selectedType
+                        if (ruleName.isNotBlank() && policy.isNotBlank() && type != null) {
+                            viewModel.addRule(ruleName.trim(), type, policy.trim())
                             ruleName = ""
                             policy = ""
+                            selectedType = null
                         }
                     },
+                    enabled = ruleName.isNotBlank() && policy.isNotBlank() && selectedType != null,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Add rule")
